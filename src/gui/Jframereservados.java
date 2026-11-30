@@ -74,7 +74,64 @@ public class Jframereservados extends JFrame {
 	    }
 	    
 	}
+	
+	private static class NodoReserva {
+        Datomesa mesa;
+        NodoReserva izq, der;
+
+        NodoReserva(Datomesa mesa) {
+            this.mesa = mesa;
+        }
+    }
+	private static class ArbolReservas {
+	    private NodoReserva raiz;
+
+	    // Método público (el que llamaremos desde fuera, empieza siempre por la raíz)
+	    public void insertar(Datomesa nuevaMesa) {
+	        // Solo metemos en el árbol las mesas que estén ocupadas y tengan titular
+	        if (nuevaMesa.estado == EstadoMesa.OCUPADA && !nuevaMesa.cliente.isEmpty()) {
+	            raiz = insertarRec(raiz, nuevaMesa);
+	        }
+	    }
 	    
+	    private NodoReserva insertarRec(NodoReserva actual, Datomesa nuevaMesa) {
+            if (actual == null) {
+                return new NodoReserva(nuevaMesa);
+            }
+            int comp = nuevaMesa.cliente.compareToIgnoreCase(actual.mesa.cliente);
+            if (comp < 0) {
+                actual.izq = insertarRec(actual.izq, nuevaMesa);
+            } else if (comp > 0) {
+                actual.der = insertarRec(actual.der, nuevaMesa);
+            }
+            return actual;
+        }
+	    
+	    public Datomesa buscar(String nombrebuscad) {
+            return buscarRec(raiz, nombrebuscad.trim());
+        }
+
+        private Datomesa buscarRec(NodoReserva actual, String nombreBuscado) {
+            if (actual == null) {
+                return null;
+            }
+            int comp = nombreBuscado.compareToIgnoreCase(actual.mesa.cliente);
+            if (comp == 0) {
+                return actual.mesa;
+            }
+            return (comp < 0) ? buscarRec(actual.izq, nombreBuscado) : buscarRec(actual.der, nombreBuscado);
+        }
+    }
+
+    private ArbolReservas construirArbolActual() {
+        ArbolReservas arbol = new ArbolReservas();
+        for (Datomesa m : listaMesas) {
+            arbol.insertar(m);
+        }
+        return arbol;
+    }
+	
+	
 	public Jframereservados() {
 	    this(null);
 	}
@@ -223,6 +280,12 @@ public class Jframereservados extends JFrame {
 		cambioestadomesa(seleccionada, EstadoMesa.LIBRE, "");
 	});
 
+	
+	
+	
+	
+	
+	
 	contenedorgestion.add(labelselecmesa);
 	contenedorgestion.add(combomesas);
 	contenedorgestion.add(nombrereserva);
@@ -233,6 +296,11 @@ public class Jframereservados extends JFrame {
 	panelgestion.add(contenedorgestion, BorderLayout.NORTH);
 }
 		
+	
+	
+	
+	//Recursividad
+	
 	
 
 	// Panel para los pedidos
@@ -665,7 +733,6 @@ public class Jframereservados extends JFrame {
 			titulardefecto = nombresrandom[random.nextInt(nombresrandom.length)];
 			titularapellidodefecto = apellidosrandom[random.nextInt(apellidosrandom.length)];
 			datos.cliente = titulardefecto + " " + titularapellidodefecto;
-			//Damos por hecho que una persona puede tener varios reservados.
 		}
 		
 		listaMesas.add(datos);
