@@ -241,6 +241,11 @@ public class Jframereservados extends JFrame {
 	nuevareserva.setFont(new Font("Arial", Font.BOLD, 12));
 	nuevareserva.setFocusPainted(false);
 
+	
+	
+	
+	
+	
 	nuevareserva.addActionListener(e -> {
 		Datomesa seleccionada = (Datomesa) combomesas.getSelectedItem();
 		if (seleccionada == null) {
@@ -252,6 +257,10 @@ public class Jframereservados extends JFrame {
 			return;
 		}
 
+		
+
+		
+		
 		String titular = nombre.getText().trim();
 		if (titular.isEmpty()) {
 			JOptionPane.showMessageDialog(this, "Introduce el nombre del titular.", "Falta nombre", JOptionPane.WARNING_MESSAGE);
@@ -261,6 +270,50 @@ public class Jframereservados extends JFrame {
 		cambioestadomesa(seleccionada, EstadoMesa.OCUPADA, titular);
 		nombre.setText("");
 	});
+
+	JButton buscarcliente = new JButton("Buscar Cliente");
+	buscarcliente.setBackground(new Color(45, 95, 165));
+	buscarcliente.setForeground(Color.WHITE);
+	buscarcliente.setFont(new Font("Arial", Font.BOLD, 12));
+	buscarcliente.setFocusPainted(false);
+	
+	
+	
+	buscarcliente.addActionListener(e -> {
+	    String buscado = JOptionPane.showInputDialog(
+	            this,
+	            "Introduce el nombre y apellido del titular:",
+	            "Buscar Reserva",
+	            JOptionPane.QUESTION_MESSAGE);
+
+	    if (buscado == null || buscado.trim().isEmpty()) {
+	        return;
+	    }
+	
+	
+	ArbolReservas arbol = construirArbolActual();
+    Datomesa resultado = arbol.buscar(buscado);
+
+    if (resultado != null) {
+        combomesas.setSelectedItem(resultado); // Selecciona su mesa en el desplegable
+        JOptionPane.showMessageDialog(
+                this,
+                "Cliente encontrado:\n" +
+                "• Titular: " + resultado.cliente + "\n" +
+                "• Mesa: " + resultado.nombre + " (" + resultado.tipo.getDescripcion() + ")\n" +
+                "• Precio reserva: " + resultado.tipo.getPrecioReserva() + "€",
+                "Reserva Localizada",
+                JOptionPane.INFORMATION_MESSAGE);
+    } else {
+        JOptionPane.showMessageDialog(
+                this,
+                "No existe ninguna reserva a nombre de \"" + buscado.trim() + "\".",
+                "Sin resultados",
+                JOptionPane.WARNING_MESSAGE);
+    }
+});
+
+contenedorgestion.add(buscarcliente);
 
 	JButton libre = new JButton("Marcar como Libre");
 	libre.setBackground(new Color(180, 45, 45));
