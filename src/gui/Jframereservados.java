@@ -44,7 +44,15 @@ public class Jframereservados extends JFrame {
 	private GestorBD gestorBD;
 	private JFrameInventario ventanaInventario;
 
+	private String[] nombresrandom = {
+		    "Ander", "Lucía", "Unai", "Irati", "Mikel", 
+		    "Ane", "Jon", "Nerea", "Iker", "Leire", "Gorka", "Maite"
+		};
 	
+	private String[] apellidosrandom = {
+		    "García", "Etxebarria", "Martínez", "López", "Agirre",
+		    "Fernández", "Gómez", "Zubizarreta", "Sánchez", "Pérez", "Ruiz", "Mendizabal"
+		};
 	
 	private static class Datomesa {
 	    String nombre;
@@ -141,6 +149,7 @@ public class Jframereservados extends JFrame {
 		panelmesasinf.setPreferredSize(new Dimension(0, 70));
 		for (int i = 1; i < 4; i++) {
 			JButton mesa = crearmesa("Reservado VIP" + "" + i, TipoMesa.MESA_VIP);
+			
 			mesa.setFont(new Font("Arial", Font.BOLD, 12));
 			mesa.setBorder(BorderFactory.createLineBorder(Color.black, 2));
 			panelmesasinf.add(mesa);
@@ -644,13 +653,19 @@ public class Jframereservados extends JFrame {
 		mesa.setBackground(estado.getColorEstado().darker());
 		mesa.setFocusPainted(false);
 		mesa.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
-
+		
 		
 		Datomesa datos = new Datomesa(nombre, tipo, estado, mesa);
 		
 		
 		if (datos.estado == EstadoMesa.OCUPADA) {
+			String titulardefecto;
+			String titularapellidodefecto;
 			mesa.setText("<html><center>" + nombre + "<br><small>"  + "</small></center></html>"); //Html con ia
+			titulardefecto = nombresrandom[random.nextInt(nombresrandom.length)];
+			titularapellidodefecto = apellidosrandom[random.nextInt(apellidosrandom.length)];
+			datos.cliente = titulardefecto + " " + titularapellidodefecto;
+			//Damos por hecho que una persona puede tener varios reservados.
 		}
 		
 		listaMesas.add(datos);
