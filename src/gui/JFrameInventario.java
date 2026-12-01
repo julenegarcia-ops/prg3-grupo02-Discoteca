@@ -12,6 +12,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
 
@@ -91,6 +92,8 @@ public class JFrameInventario extends JFrame{
 	private List<String>historial = new ArrayList();
 	
 	private JButton btnProducto; //para añadir un nuevo producto q no existe
+	
+	private JButton btnPacks; //para generar packs(el boton para el metodo recursivo)
 
 	// Thread que simulará el consumo de los productos
 	private HiloConsumo hiloConsumo;
@@ -499,6 +502,10 @@ public class JFrameInventario extends JFrame{
 			JOptionPane.showMessageDialog(this, "Pedido realizado: " + productospedidos + " productos (" + totalunidades + " unidades)");
 		});
 		
+		//crear el boton de packs para el metodo recursivo
+		btnPacks = new JButton("Packs para mesa");
+		btnPacks.addActionListener(e -> mostrarPacks());
+		
 		// PONEMOS LOS COMPONENTES DE LA VENTANA 
 		// Creo el panel principal 
 		JPanel principal = new JPanel(new BorderLayout(10, 10));
@@ -628,6 +635,7 @@ public class JFrameInventario extends JFrame{
 		panelBotones.add(btnActualizarStock);
 		panelBotones.add(btnHistorial);
 		panelBotones.add(btnPedido);
+		panelBotones.add(btnPacks);
 		panelBotones.add(btnIniciar);
 		panelBotones.add(btnParar);
 
@@ -908,6 +916,92 @@ public class JFrameInventario extends JFrame{
 		}
 		btnActualizarStock.setEnabled(false);
 	}
+	
+	//pide el presupuesto , calcula los packs y muestra los packs
+	private void mostrarPacks() {
+		
+		// que ponga el presupuesto y el maximo de bebidas
+		JSpinner spinnerpresupuesto = new JSpinner(new SpinnerNumberModel(20,1,200,1));
+		JSpinner spinnermax = new JSpinner(new SpinnerNumberModel(3,1,4,1));
+		
+		JPanel paneldatos = new JPanel(new GridLayout(2,2,8,8));
+		paneldatos.add(new JLabel("Presupuesto: "));
+		paneldatos.add(spinnerpresupuesto);
+		paneldatos.add(new JLabel("Maximo bebidas: "));
+		paneldatos.add(spinnermax);
+		
+		int result = JOptionPane.showConfirmDialog(this, paneldatos, "Packs generados", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+		if(result != JOptionPane.OK_OPTION) {
+			return;
+		}
+		
+		int presupuesto = (int) spinnerpresupuesto.getValue();
+		int max = (int) spinnermax.getValue();
+		
+		List<Producto> disponibles = new ArrayList<>();
+		for (Producto producto : productos) {
+			if(producto.getStock()>0) {
+				disponibles.add(producto);
+			}
+		}
+		
+		List<String>packs = new ArrayList<>();
+		generarPacks(disponibles, 0, new ArrayList<>(), 0, presupuesto, max, packs);
+		
+		String texto = "";
+		for (String pack : packs) {
+			texto += pack + "\n";
+		}
+		
+		JTextArea area = new JTextArea(texto);
+		area.setEditable(false);
+		
+		JScrollPane scroll = new JScrollPane(area);
+		scroll.setPreferredSize(new Dimension(450, 350));
+		JOptionPane.showMessageDialog(this, scroll, packs.size() + " packs posibles con " + presupuesto + " € (maximo " + max + " bebidas)", JOptionPane.PLAIN_MESSAGE);
+		
+	}
+	
+	//METODO RECURSIVO: te dan un presupuesto y vas llamando al metodo para que te calcule diferentes packs con bebidas que puedes beber. 
+	//teniendo en cuenta si hay stock o no
+	//un producto se crea la lista y luego a la hora de meter otro producto mas se crea otra lista.
+	//para que este tanto el producto solo, con la combinacion. Mientras se ajuste al presupuesto si no nada.
+	//y asi se le puedan añadir otros productos.
+	
+	private void generarPacks(List<Producto>disponibles, int indice, List<Producto>packactual, double totalactual, double presupuesto, int maxbebidas, List<String> resultado) {
+		
+		if(indice == disponibles.size()){
+			//primero como cuando la lista cuando llega el caso base no se guarda directamente
+			//asi que habria que comprobar que esa lista no esta vacia y añadirlo al resultado
+			if(!packactual.isEmpty()) {
+				//el texto para que luego aparezca en pantalla la lisya
+				String nombres = "";
+				for (int i = 0; i < packactual.size(); i++) {
+					if(i > 0) {
+						nombres = nombres + " + ";
+					}
+					nombres = nombres + packactual.get(i).getNombre();
+				}
+				resultado.add(nombres + " -> " + String.format("%.2f€", totalactual));
+			}
+		}else {
+			//al indice se le va sumando más uno para que recurra toda la lista de disponibles
+			//por ello el caso base es el indice que cuando recorre toda la lista termina
+			Producto p = disponibles.get(indice);
+			
+			//meter el producto a la lista y con eso se crea una nueva lista 
+			// y llamas al metodo otra vez 
+			if(totalactual + p.getPrecio() <= presupuesto && packactual.size() < maxbebidas) {
+				List<Producto> nuevopack = new ArrayList<>(packactual);
+				nuevopack.add(p);
+				generarPacks(disponibles, indice +1, nuevopack, totalactual + p.getPrecio(), presupuesto, maxbebidas, resultado);
+			}
+			//y se vuelve a llamar al metodo sin que se añadan ese producto y pasa al siguiente
+			generarPacks(disponibles, indice + 1, packactual, totalactual, presupuesto, maxbebidas, resultado);	
+		}
+	}
+	
+	
 	
 	private static String textoEstado(int stock, int stockmin) {
 		if (stock == 0) return "Agotado";
