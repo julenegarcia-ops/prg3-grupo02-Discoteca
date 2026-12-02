@@ -674,6 +674,18 @@ contenedorgestion.add(buscarcliente);
 	                    });
 
 	                    mover(xDestino, yDestino, xInicio, yInicio, 60);
+	                    
+	                    String[] partes = producto.split(" - ");
+	                    double preciounico = Double.parseDouble(partes[1].replace("€", "").trim());
+	                    double costePedido = preciounico * cantidad;
+	                    
+	                    for (Datomesa m : listaMesas) {
+	                        if (m.boton == botonMesa) {
+	                            m.facturacionbebidas += costePedido;
+	                            break;
+	                        }
+	                    }
+	                    
 	                    SwingUtilities.invokeLater(() -> {
 	                        camarero.setVisible(false);
 	                        camarero.setLocation(xInicio, yInicio);
@@ -773,6 +785,7 @@ contenedorgestion.add(buscarcliente);
 		datos.cliente = nombrereserva;
 		datos.boton.setBackground(nuevoestado.getColorEstado().darker());
 		if (nuevoestado == EstadoMesa.OCUPADA) {
+			datos.facturacionmesa += datos.tipo.getPrecioReserva();
 			datos.boton.setText("<html><center>" + datos.nombre + "<br><small>"  + "</small></center></html>"); //html hecho con IA
 		} else {
 			datos.boton.setText(datos.nombre);
@@ -796,8 +809,7 @@ contenedorgestion.add(buscarcliente);
 		
 		
 		if (datos.estado == EstadoMesa.OCUPADA) {
-			datos.facturacionmesa += tipo.getPrecioReserva();		
-			String titulardefecto;
+			datos.facturacionmesa += tipo.getPrecioReserva();				String titulardefecto;
 			String titularapellidodefecto;
 			mesa.setText("<html><center>" + nombre + "<br><small>"  + "</small></center></html>"); //Html con ia
 			titulardefecto = nombresrandom[random.nextInt(nombresrandom.length)];
