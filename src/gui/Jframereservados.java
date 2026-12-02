@@ -60,6 +60,9 @@ public class Jframereservados extends JFrame {
 	    EstadoMesa estado;
 	    String cliente;
 	    JButton boton;
+	    
+	    double facturacionmesa = 0.0;
+	    double facturacionbebidas = 0.0;
 
 	    Datomesa(String nombre, TipoMesa tipo, EstadoMesa estado, JButton boton) {
 	        this.nombre = nombre;
@@ -352,7 +355,6 @@ contenedorgestion.add(buscarcliente);
 	
 	
 	
-	//Recursividad
 	
 	
 
@@ -712,7 +714,21 @@ contenedorgestion.add(buscarcliente);
 	        
 	        
 	        
-	    
+	        public List<InfoFacturacionMesa> getEstadoMesas() {
+	            List<InfoFacturacionMesa> listado = new ArrayList<>();
+	            for (Datomesa m : listaMesas) {
+	                listado.add(new InfoFacturacionMesa(
+	                    m.nombre,
+	                    m.tipo.getDescripcion(),
+	                    m.estado.name(),
+	                    m.cliente,
+	                    m.facturacionmesa,
+	                    m.facturacionbebidas
+	                ));
+	            }
+	            return listado;
+	        }
+	        
 	    
 	public enum TipoMesa {
 		MESA_VIP("Zona VIP", 150.0), MESA_NORMAL("Zona General", 50.0);
@@ -780,6 +796,7 @@ contenedorgestion.add(buscarcliente);
 		
 		
 		if (datos.estado == EstadoMesa.OCUPADA) {
+			datos.facturacionmesa += tipo.getPrecioReserva();		
 			String titulardefecto;
 			String titularapellidodefecto;
 			mesa.setText("<html><center>" + nombre + "<br><small>"  + "</small></center></html>"); //Html con ia
