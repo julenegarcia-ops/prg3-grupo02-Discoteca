@@ -179,9 +179,6 @@ public class JFrameFacturas extends JFrame {
         // Evento al seleccionar una compra en el JComboBox
         comboCompras.addActionListener(e -> cargarCompraSeleccionada());
 
-        // Cargamos compras iniciales de ejemplo ordenadas por fecha/hora
-        cargarComprasIniciales();
-
         // pSur
         pSur = new JPanel(new GridLayout(3, 1, 5, 5));
         pSur.setBorder(BorderFactory.createLineBorder(Color.BLACK));
@@ -257,6 +254,7 @@ public class JFrameFacturas extends JFrame {
         });
 
         // Seleccionar la primera compra al abrir la ventana si existe
+        cargarComprasIniciales();
         if (modeloComboCompras.getSize() > 0) {
             comboCompras.setSelectedIndex(0);
         } else {
@@ -265,10 +263,6 @@ public class JFrameFacturas extends JFrame {
 
         setVisible(true);
     }
-
-    // =========================================================================
-    // LÓGICA DEL COMBOBOX Y ACTUALIZACIÓN DE LA TABLA
-    // =========================================================================
 
     private void cargarCompraSeleccionada() {
         Compra seleccionada = (Compra) comboCompras.getSelectedItem();
