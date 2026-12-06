@@ -325,6 +325,25 @@ public class JFrameFacturas extends JFrame {
         return new Compra(fecha, hora, m.getTitularActual(), "", m.getNombreMesa(), productos);
     }
     
+    private Compra crearCompraNoche(List<InfoFacturacionMesa> mesas) {
+        ArrayList<Producto> productos = new ArrayList<>();
+
+        for (InfoFacturacionMesa m : mesas) {
+            if (m.getTotalReservasNoche() > 0) {
+                productos.add(new Producto(0, m.getNombreMesa() + " - Reserva", m.getTipoMesa(), m.getTotalReservasNoche(), 1, 0));
+            }
+            if (m.getTotalBebidasNoche() > 0) {
+                productos.add(new Producto(0, m.getNombreMesa() + " - Consumo", m.getTipoMesa(), m.getTotalBebidasNoche(), 1, 0));
+            }
+        }
+
+        Date ahora = new Date();
+        String fecha = new SimpleDateFormat("yyyy/MM/dd").format(ahora);
+        String hora = new SimpleDateFormat("HH:mm").format(ahora);
+
+        return new Compra(fecha, hora, "Toda la noche", "", "Todas", productos);
+    }
+    
     public void calcularTotales() {
         double base = 0.0;
         for (Producto p : lProducto) {
