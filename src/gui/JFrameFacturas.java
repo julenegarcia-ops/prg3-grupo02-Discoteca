@@ -2,15 +2,20 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
+import java.util.Random;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -18,20 +23,25 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.table.DefaultTableModel;
 
 import domain.Producto;
 
 public class JFrameFacturas extends JFrame {
+    private static final long serialVersionUID = 1L;
+
     private JPanel pNorte, pEncabezado, pDatos, pDatos1, pDatos2;
-    private JPanel pCentro, pNuevoProducto, pSur, pTotal, pBotones;
+    private JPanel pCentro, pSeleccionCompra, pSur, pTotal, pBotones;
     private JLabel lblInformacion, lblNumeroFactura;
     private JLabel lblFecha, lblHora, lblMesa, lblCliente, lblDNI;
     private JLabel lblBase, lblBaseDato, lblIVA, lblIVADato;
     private JLabel lblTotal, lblTotalDato;
-    
-    private JLabel lblProdNombre, lblProdCantidad;
-    private JTextField txtProdNombre, txtProdCantidad;
-    private JButton btnAnadirProducto;
+
+    // Nuevo ComboBox de compras
+    private JLabel lblCompra;
+    private JComboBox<Compra> comboCompras;
+    private DefaultComboBoxModel<Compra> modeloComboCompras;
 
     private int contadorFactura = 1;
 
@@ -39,16 +49,20 @@ public class JFrameFacturas extends JFrame {
     private JTextField txtMesa, txtCliente, txtDNI;
     private ArrayList<Producto> lProducto;
     private ArrayList<Producto> catalogoProductos;
-    private ModeloTablaFacturas modelo;
+    private DefaultTableModel modeloTabla;
     private JTable tabla;
     private JScrollPane spConsumo;
-    private JButton btnImprimir, btnGmail, btnNuevaFactura, btnVolver, btnCerrar;
+    private JButton btnImprimir, btnNuevaFactura, btnVolver;
+
+    // Hilos para simular compras entrando en tiempo real al ComboBox
+    private JButton btnAbrirCompras, btnCerrarCompras;
+    private JLabel lblEstadoHilos;
+    private List<HiloNuevasCompras> hilosCompras = new ArrayList<>();
 
     public JFrameFacturas() {
         super();
-        setSize(900, 650);
+        setSize(950, 650);
         setLocationRelativeTo(null);
-        // Cambiado a DISPOSE_ON_CLOSE para que al cerrar con la 'X' no mate la ventana principal
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         lProducto = new ArrayList<Producto>();
@@ -129,43 +143,47 @@ public class JFrameFacturas extends JFrame {
         pCentro.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         add(pCentro, BorderLayout.CENTER);
 
-        pNuevoProducto = new JPanel();
-        pNuevoProducto.setBorder(BorderFactory.createTitledBorder("Añadir artículo a la factura"));
+        // Panel superior del centro con el JComboBox de compras
+        pSeleccionCompra = new JPanel();
+        pSeleccionCompra.setBorder(BorderFactory.createTitledBorder("Seleccionar compra realizada"));
 
-        lblProdNombre = new JLabel("Producto:");
-        txtProdNombre = new JTextField(15);
+        lblCompra = new JLabel("Compra (Fecha y hora - Cliente): ");
+        modeloComboCompras = new DefaultComboBoxModel<>();
+        comboCompras = new JComboBox<>(modeloComboCompras);
+        comboCompras.setPreferredSize(new Dimension(420, 28));
 
-        lblProdCantidad = new JLabel("Cantidad:");
-        txtProdCantidad = new JTextField(5);
+        pSeleccionCompra.add(lblCompra);
+        pSeleccionCompra.add(comboCompras);
+        pCentro.add(pSeleccionCompra, BorderLayout.NORTH);
 
-        btnAnadirProducto = new JButton("Añadir");
+        // Tabla con las 6 columnas exactas solicitadas
+        String[] columnas = { "ID", "Nombre", "Categoría", "Precio Individual", "Cantidad", "Importe" };
+        modeloTabla = new DefaultTableModel(columnas, 0) {
+            private static final long serialVersionUID = 1L;
 
-        pNuevoProducto.add(lblProdNombre);
-        pNuevoProducto.add(txtProdNombre);
-        pNuevoProducto.add(lblProdCantidad);
-        pNuevoProducto.add(txtProdCantidad);
-        pNuevoProducto.add(btnAnadirProducto);
-
-        pCentro.add(pNuevoProducto, BorderLayout.NORTH);
-
-        btnAnadirProducto.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(ActionEvent e) {
-                anadirArticulo();
+            public boolean isCellEditable(int row, int column) {
+                return false;
             }
-        });
+        };
 
-        modelo = new ModeloTablaFacturas(lProducto);
-        tabla = new JTable(modelo);
+        tabla = new JTable(modeloTabla);
         tabla.setShowGrid(true);
         tabla.setGridColor(Color.GRAY);
+        tabla.getTableHeader().setReorderingAllowed(false);
 
         spConsumo = new JScrollPane(tabla);
         spConsumo.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         pCentro.add(spConsumo, BorderLayout.CENTER);
 
+        // Evento al seleccionar una compra en el JComboBox
+        comboCompras.addActionListener(e -> cargarCompraSeleccionada());
+
+        // Cargamos compras iniciales de ejemplo ordenadas por fecha/hora
+        cargarComprasIniciales();
+
         // pSur
-        pSur = new JPanel(new GridLayout(2, 1, 5, 5));
+        pSur = new JPanel(new GridLayout(3, 1, 5, 5));
         pSur.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         add(pSur, BorderLayout.SOUTH);
 
@@ -200,170 +218,271 @@ public class JFrameFacturas extends JFrame {
 
         btnImprimir = new JButton("Imprimir");
         pBotones.add(btnImprimir);
-        btnImprimir.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                try {
-                    tabla.print();
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(null, "Error al imprimir");
-                }
-            }
-        });
-
-        btnGmail = new JButton("Enviar por mail");
-        pBotones.add(btnGmail);
-        btnGmail.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(null, "Preparando envío de factura");
+        btnImprimir.addActionListener(e -> {
+            try {
+                tabla.print();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(null, "Error al imprimir");
             }
         });
 
         btnNuevaFactura = new JButton("Nueva factura");
         pBotones.add(btnNuevaFactura);
-        btnNuevaFactura.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                int opcion = JOptionPane.showConfirmDialog(JFrameFacturas.this,
-                        "¿Seguro que quieres empezar una nueva factura?", "Nueva factura", JOptionPane.YES_NO_OPTION);
-                if (opcion != JOptionPane.YES_OPTION) {
-                    return;
-                }
-                txtNumeroFactura.setText(generarNumeroFactura());
-                txtMesa.setText("");
-                txtCliente.setText("");
-                txtDNI.setText("");
-                
-                SimpleDateFormat sdfFecha = new SimpleDateFormat("dd/MM/yyyy");
-                SimpleDateFormat sdfHora = new SimpleDateFormat("HH:mm");
-                Date ahora = new Date();
-                txtFecha.setText(sdfFecha.format(ahora));
-                txtHora.setText(sdfHora.format(ahora));
-                
-                lProducto.clear();
-                modelo.fireTableDataChanged();
-                calcularTotales();
-                txtMesa.requestFocus();
-            }
-        });
+        btnNuevaFactura.addActionListener(e -> nuevaFactura());
 
-        // Nuevo botón para volver al panel principal
+        // Botones de hilos (mismo patrón que JFrameEntradas)
+        btnAbrirCompras = new JButton("Abrir compras");
+        btnCerrarCompras = new JButton("Cerrar compras");
+        pBotones.add(btnAbrirCompras);
+        pBotones.add(btnCerrarCompras);
+
+        btnAbrirCompras.addActionListener(e -> abrirCompras());
+        btnCerrarCompras.addActionListener(e -> cerrarCompras());
+
         btnVolver = new JButton("Volver");
         pBotones.add(btnVolver);
-        btnVolver.addActionListener(new ActionListener() {
+        btnVolver.addActionListener(e -> dispose());
+
+        // Barra inferior de estado de hilos
+        JPanel pEstado = new JPanel();
+        lblEstadoHilos = new JLabel("Compras automáticas: detenidas");
+        pEstado.add(lblEstadoHilos);
+        pSur.add(pEstado);
+
+        addWindowListener(new WindowAdapter() {
             @Override
-            public void actionPerformed(ActionEvent e) {
-                dispose();
+            public void windowClosed(WindowEvent e) {
+                cerrarCompras();
             }
         });
 
-        btnCerrar = new JButton("Cerrar");
-        pBotones.add(btnCerrar);
-        btnCerrar.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                System.exit(0);
-            }
-        });
+        // Seleccionar la primera compra al abrir la ventana si existe
+        if (modeloComboCompras.getSize() > 0) {
+            comboCompras.setSelectedIndex(0);
+        } else {
+            calcularTotales();
+        }
 
-        calcularTotales();
         setVisible(true);
     }
 
-    //Generado por Inteligencia Artificial
+    // =========================================================================
+    // LÓGICA DEL COMBOBOX Y ACTUALIZACIÓN DE LA TABLA
+    // =========================================================================
+
+    private void cargarCompraSeleccionada() {
+        Compra seleccionada = (Compra) comboCompras.getSelectedItem();
+        if (seleccionada == null) {
+            return;
+        }
+
+        // Actualizamos cabecera de la factura con los datos de esa compra
+        txtFecha.setText(seleccionada.getFecha());
+        txtHora.setText(seleccionada.getHora());
+        txtCliente.setText(seleccionada.getNombreCliente());
+        txtDNI.setText(seleccionada.getDniCliente());
+        txtMesa.setText(seleccionada.getMesa());
+
+        // Limpiamos lista y tabla
+        lProducto.clear();
+        modeloTabla.setRowCount(0);
+
+        // Volcamos cada producto de la compra con las 6 columnas solicitadas
+        for (Producto p : seleccionada.getProductos()) {
+            lProducto.add(p);
+
+            double precioIndividual = p.getPrecio();
+            int cantidad = p.getStock();
+            double importe = Math.round((precioIndividual * cantidad) * 100.0) / 100.0;
+
+            Object[] fila = {
+                p.getId(),
+                p.getNombre(),
+                p.getCategoria(),
+                precioIndividual + " €",
+                cantidad,
+                importe + " €"
+            };
+            modeloTabla.addRow(fila);
+        }
+
+        calcularTotales();
+    }
+
+    private void cargarComprasIniciales() {
+        // Compra 1
+        ArrayList<Producto> prod1 = new ArrayList<>();
+        prod1.add(new Producto(1, "Copa de ron", "Bebida", 10, 4, 0));
+        prod1.add(new Producto(2, "Coca-Cola", "Refresco", 4, 2, 0));
+        modeloComboCompras.addElement(new Compra("2026/11/15", "01:15", "Jon Ander Etxebarria", "12345678A", "VIP-1", prod1));
+
+        // Compra 2
+        ArrayList<Producto> prod2 = new ArrayList<>();
+        prod2.add(new Producto(3, "Cerveza", "Bebida", 5, 6, 0));
+        prod2.add(new Producto(1, "Copa de ron", "Bebida", 10, 2, 0));
+        modeloComboCompras.addElement(new Compra("2026/11/15", "01:42", "Ane Urrutia", "87654321B", "Mesa 4", prod2));
+
+        // Compra 3
+        ArrayList<Producto> prod3 = new ArrayList<>();
+        prod3.add(new Producto(2, "Coca-Cola", "Refresco", 4, 3, 0));
+        prod3.add(new Producto(3, "Cerveza", "Bebida", 5, 3, 0));
+        modeloComboCompras.addElement(new Compra("2026/11/15", "02:10", "Mikel Bilbao", "11223344C", "Barra 2", prod3));
+    }
+
+    public void calcularTotales() {
+        double base = 0.0;
+        for (Producto p : lProducto) {
+        	int cantidad = p.getStock();
+        	base += p.getPrecio() * p.getStock();
+        }
+        double iva = base * 0.21;
+        double total = base + iva;
+
+        lblBaseDato.setText((Math.round(base * 100.0) / 100.0) + " €");
+        lblIVADato.setText((Math.round(iva * 100.0) / 100.0) + " €");
+        lblTotalDato.setText((Math.round(total * 100.0) / 100.0) + " €");
+    }
+
+    // =========================================================================
+    // HILOS (Mismo estilo que JFrameEntradas)
+    // =========================================================================
+
+    private void abrirCompras() {
+        if (comprasAbiertas()) {
+            JOptionPane.showMessageDialog(this, "La recepción automática de compras ya está abierta");
+            return;
+        }
+        hilosCompras.clear();
+        for (int i = 0; i < 2; i++) {
+            HiloNuevasCompras hilo = new HiloNuevasCompras();
+            hilosCompras.add(hilo);
+            hilo.start();
+        }
+        lblEstadoHilos.setText("Compras automáticas: activas (2 terminales)");
+    }
+
+    private void cerrarCompras() {
+        for (HiloNuevasCompras hilo : hilosCompras) {
+            hilo.interrupt();
+        }
+        lblEstadoHilos.setText("Compras automáticas: detenidas");
+    }
+
+    private boolean comprasAbiertas() {
+        for (HiloNuevasCompras hilo : hilosCompras) {
+            if (hilo.isAlive()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public synchronized void registrarNuevaCompraDesdeHilo(Compra nuevaCompra) {
+        SwingUtilities.invokeLater(() -> {
+            modeloComboCompras.addElement(nuevaCompra);
+        });
+    }
+
+    private class HiloNuevasCompras extends Thread {
+        private Random random = new Random();
+        private final String[] NOMBRES = { "Iker Zubizarreta", "Nerea Agirre", "Unai Mendizabal", "Leire Goikoetxea" };
+        private final String[] DNIS = { "45678912D", "78912345E", "32165498F", "65498732G" };
+
+        @Override
+        public void run() {
+            while (!isInterrupted()) {
+                try {
+                    Thread.sleep(3000 + random.nextInt(3000));
+
+                    SimpleDateFormat sdfFecha = new SimpleDateFormat("yyyy/MM/dd");
+                    SimpleDateFormat sdfHora = new SimpleDateFormat("HH:mm:ss");
+                    Date ahora = new Date();
+
+                    int idx = random.nextInt(NOMBRES.length);
+                    ArrayList<Producto> productosCompra = new ArrayList<>();
+
+                    // Añadimos 1 o 2 productos aleatorios del catálogo
+                    Producto p1 = catalogoProductos.get(random.nextInt(catalogoProductos.size()));
+                    productosCompra.add(new Producto(p1.getId(), p1.getNombre(), p1.getCategoria(), p1.getPrecio(), 1 + random.nextInt(3), 0));
+
+                    Compra compra = new Compra(
+                        sdfFecha.format(ahora),
+                        sdfHora.format(ahora),
+                        NOMBRES[idx],
+                        DNIS[idx],
+                        "Mesa " + (1 + random.nextInt(10)),
+                        productosCompra
+                    );
+
+                    registrarNuevaCompraDesdeHilo(compra);
+                } catch (InterruptedException e) {
+                    break;
+                }
+            }
+        }
+    }
+
+    private void nuevaFactura() {
+        int opcion = JOptionPane.showConfirmDialog(JFrameFacturas.this,
+                "¿Seguro que quieres empezar una nueva factura?", "Nueva factura", JOptionPane.YES_NO_OPTION);
+        if (opcion != JOptionPane.YES_OPTION) {
+            return;
+        }
+        txtNumeroFactura.setText(generarNumeroFactura());
+        txtMesa.setText("");
+        txtCliente.setText("");
+        txtDNI.setText("");
+        lProducto.clear();
+        modeloTabla.setRowCount(0);
+        calcularTotales();
+    }
+
     private String generarNumeroFactura() {
         SimpleDateFormat sdfFechaFactura = new SimpleDateFormat("yyyyMMdd");
         String fechaStr = sdfFechaFactura.format(new Date());
-        
-        String numeroFormateado = "";
-        if (contadorFactura < 10) {
-            numeroFormateado = "000" + contadorFactura;
-        } else if (contadorFactura < 100) {
-            numeroFormateado = "00" + contadorFactura;
-        } else if (contadorFactura < 1000) {
-            numeroFormateado = "0" + contadorFactura;
-        } else {
-            numeroFormateado = "" + contadorFactura;
-        }
-        
+
+        String numeroFormateado = String.format("%04d", contadorFactura);
         contadorFactura++;
         return "F-" + fechaStr + "-" + numeroFormateado;
     }
-    
-    //Generado por Inteligencia Artificial
+
     private void cargarCatalogo() {
         catalogoProductos = new ArrayList<Producto>();
         catalogoProductos.add(new Producto(1, "Copa de ron", "Bebida", 10, 20, 0));
         catalogoProductos.add(new Producto(2, "Coca-Cola", "Refresco", 4, 30, 0));
         catalogoProductos.add(new Producto(3, "Cerveza", "Bebida", 5, 40, 0));
     }
-    
-    //Generado por Inteligencia Artificial
-    private void anadirArticulo() {
-        String nombre = txtProdNombre.getText().trim();
-        String cantidadStr = txtProdCantidad.getText().trim();
 
-        if (nombre.isEmpty() || cantidadStr.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Por favor, introduce el nombre del producto y la cantidad.",
-                    "Campos vacíos", JOptionPane.WARNING_MESSAGE);
-            return;
+    // Clase auxiliar para representar cada compra en el JComboBox
+    private static class Compra {
+        private String fecha;
+        private String hora;
+        private String nombreCliente;
+        private String dniCliente;
+        private String mesa;
+        private List<Producto> productos;
+
+        public Compra(String fecha, String hora, String nombreCliente, String dniCliente, String mesa, List<Producto> productos) {
+            this.fecha = fecha;
+            this.hora = hora;
+            this.nombreCliente = nombreCliente;
+            this.dniCliente = dniCliente;
+            this.mesa = mesa;
+            this.productos = productos;
         }
 
-        try {
-            int cantidad = Integer.parseInt(cantidadStr);
+        public String getFecha() { return fecha; }
+        public String getHora() { return hora; }
+        public String getNombreCliente() { return nombreCliente; }
+        public String getDniCliente() { return dniCliente; }
+        public String getMesa() { return mesa; }
+        public List<Producto> getProductos() { return productos; }
 
-            if (cantidad <= 0) {
-                JOptionPane.showMessageDialog(this, "La cantidad debe ser mayor que 0.",
-                        "Error de formato", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            Producto encontrado = null;
-            for (Producto p : catalogoProductos) {
-                if (p.getNombre().equalsIgnoreCase(nombre)) {
-                    encontrado = p;
-                    break;
-                }
-            }
-
-            if (encontrado == null) {
-                JOptionPane.showMessageDialog(this, "El producto '" + nombre + "' no existe en el catálogo.",
-                        "Producto no encontrado", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            Producto paraFactura = new Producto(
-                encontrado.getId(),
-                encontrado.getNombre(),
-                encontrado.getCategoria(),
-                encontrado.getPrecio(),
-                cantidad,
-                0
-            );
-
-            lProducto.add(paraFactura);
-            modelo.fireTableDataChanged();
-            calcularTotales();
-
-            txtProdNombre.setText("");
-            txtProdCantidad.setText("");
-            txtProdNombre.requestFocus();
-
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "La cantidad debe ser un número entero válido.",
-                    "Error de formato", JOptionPane.ERROR_MESSAGE);
+        // Esto es lo que se muestra en el JComboBox
+        @Override
+        public String toString() {
+            return fecha + " " + hora + " - " + nombreCliente;
         }
-    }
-    
-    //Generado por Inteligencia Artificial
-    public void calcularTotales() {
-        double base = modelo.calcularBase();
-        double iva = base * 0.21;
-        double total = base + iva;
-        lblBaseDato.setText((Math.round(base * 100.0) / 100.0) + " €");
-        lblIVADato.setText((Math.round(iva * 100.0) / 100.0) + " €");
-        lblTotalDato.setText((Math.round(total * 100.0) / 100.0) + " €");
     }
 
     public static void main(String[] args) {
