@@ -148,9 +148,9 @@ public class JFrameFacturas extends JFrame {
 
         // Panel superior del centro con el JComboBox de compras
         pSeleccionCompra = new JPanel();
-        pSeleccionCompra.setBorder(BorderFactory.createTitledBorder("Seleccionar compra realizada"));
-
-        lblCompra = new JLabel("Compra (Fecha y hora - Cliente): ");
+        pSeleccionCompra.setBorder(BorderFactory.createTitledBorder("Seleccionar factura"));
+        
+        lblCompra = new JLabel("Factura: ");
         modeloComboCompras = new DefaultComboBoxModel<>();
         comboCompras = new JComboBox<>(modeloComboCompras);
         comboCompras.setPreferredSize(new Dimension(420, 28));
@@ -231,8 +231,8 @@ public class JFrameFacturas extends JFrame {
         btnNuevaFactura.addActionListener(e -> nuevaFactura());
 
         // Botones de hilos (mismo patrón que JFrameEntradas)
-        btnAbrirCompras = new JButton("Abrir compras");
-        btnCerrarCompras = new JButton("Cerrar compras");
+        btnAbrirCompras = new JButton("Iniciar seguimiento");
+        btnCerrarCompras = new JButton("Detener seguimiento");
         pBotones.add(btnAbrirCompras);
         pBotones.add(btnCerrarCompras);
 
@@ -245,7 +245,7 @@ public class JFrameFacturas extends JFrame {
 
         // Barra inferior de estado de hilos
         JPanel pEstado = new JPanel();
-        lblEstadoHilos = new JLabel("Compras automáticas: detenidas");
+        lblEstadoHilos = new JLabel("Seguimiento: detenido");
         pEstado.add(lblEstadoHilos);
         pSur.add(pEstado);
 
@@ -394,8 +394,8 @@ public class JFrameFacturas extends JFrame {
             return;
         }
         if (comprasAbiertas()) {
-            JOptionPane.showMessageDialog(this, "La recepción automática de compras ya está abierta");
-            return;
+        	JOptionPane.showMessageDialog(this, "El seguimiento de la noche ya está en marcha");
+        	return;
         }
         hilosCompras.clear();
         for (int i = 0; i < 1; i++) {
@@ -410,7 +410,7 @@ public class JFrameFacturas extends JFrame {
         for (HiloNuevasCompras hilo : hilosCompras) {
             hilo.interrupt();
         }
-        lblEstadoHilos.setText("Compras automáticas: detenidas");
+        lblEstadoHilos.setText("Seguimiento: detenido");
     }
 
     private boolean comprasAbiertas() {
@@ -485,10 +485,22 @@ public class JFrameFacturas extends JFrame {
         public String getMesa() { return mesa; }
         public List<Producto> getProductos() { return productos; }
 
+        public double getTotal() {
+            double total = 0.0;
+            for (Producto p : productos) {
+                total += p.getPrecio() * p.getStock();
+            }
+            return total;
+        }
+
         // Esto es lo que se muestra en el JComboBox
         @Override
         public String toString() {
-            return fecha + " " + hora + " - " + nombreCliente;
+            String total = String.format("%.2f €", getTotal());
+            if (mesa.equals("Todas")) {
+                return "Toda la noche - " + total;
+            }
+            return mesa + " - " + nombreCliente + " - " + total;
         }
     }
 
