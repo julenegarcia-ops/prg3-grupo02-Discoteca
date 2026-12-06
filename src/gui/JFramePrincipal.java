@@ -18,6 +18,7 @@ import javax.swing.SwingConstants;
 public class JFramePrincipal extends JFrame {
 
     private static final long serialVersionUID = 1L;
+    private Jframereservados ventanaReservados;
 
     public JFramePrincipal() {
 
@@ -110,17 +111,28 @@ public class JFramePrincipal extends JFrame {
         });
 
         btnFacturas.addActionListener(e -> {
-        	JFrameFacturas ventana = new JFrameFacturas();
+        	JFrameFacturas ventana = new JFrameFacturas(ventanaReservados);
 		ventana.setVisible(true);
         });
 
         btnVIP.addActionListener(e -> {
         	Jframereservados reservado = new Jframereservados();
+        	ventanaReservados = reservado;
         	reservado.setVisible(true);
         	
         });
         
         add(panelPrincipal);
     }
+    
+    private Jframereservados getVentanaReservados() {
+    	if(ventanaReservados == null) {
+    		ventanaReservados = new Jframereservados();
+    		
+    	}
+    	return ventanaReservados;
+    }
+    
+    
 };
 
