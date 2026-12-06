@@ -125,14 +125,5 @@ public class JFramePrincipal extends JFrame {
         add(panelPrincipal);
     }
     
-    private Jframereservados getVentanaReservados() {
-    	if(ventanaReservados == null) {
-    		ventanaReservados = new Jframereservados();
-    		
-    	}
-    	return ventanaReservados;
-    }
-    
-    
 };
 
