@@ -47,7 +47,6 @@ public class JFrameFacturas extends JFrame {
     private JTextField txtNumeroFactura, txtFecha, txtHora;
     private JTextField txtMesa, txtCliente, txtDNI;
     private ArrayList<Producto> lProducto;
-    private ArrayList<Producto> catalogoProductos;
     private DefaultTableModel modeloTabla;
     private JTable tabla;
     private JScrollPane spConsumo;
@@ -71,7 +70,6 @@ public class JFrameFacturas extends JFrame {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         lProducto = new ArrayList<Producto>();
-        cargarCatalogo();
 
         // pNorte
         pNorte = new JPanel(new GridLayout(2, 1));
@@ -461,13 +459,6 @@ public class JFrameFacturas extends JFrame {
         String numeroFormateado = String.format("%04d", contadorFactura);
         contadorFactura++;
         return "F-" + fechaStr + "-" + numeroFormateado;
-    }
-
-    private void cargarCatalogo() {
-        catalogoProductos = new ArrayList<Producto>();
-        catalogoProductos.add(new Producto(1, "Copa de ron", "Bebida", 10, 20, 0));
-        catalogoProductos.add(new Producto(2, "Coca-Cola", "Refresco", 4, 30, 0));
-        catalogoProductos.add(new Producto(3, "Cerveza", "Bebida", 5, 40, 0));
     }
 
     // Clase auxiliar para representar cada compra en el JComboBox
