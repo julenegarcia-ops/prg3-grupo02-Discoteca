@@ -376,13 +376,12 @@ public class JFrameFacturas extends JFrame {
     }
     
     public void calcularTotales() {
-        double base = 0.0;
+        double total = 0.0;
         for (Producto p : lProducto) {
-        	int cantidad = p.getStock();
-        	base += p.getPrecio() * p.getStock();
+            total += p.getPrecio() * p.getStock();
         }
-        double iva = base * 0.21;
-        double total = base + iva;
+        double base = total / 1.21;
+        double iva = total - base;
 
         lblBaseDato.setText((Math.round(base * 100.0) / 100.0) + " €");
         lblIVADato.setText((Math.round(iva * 100.0) / 100.0) + " €");
