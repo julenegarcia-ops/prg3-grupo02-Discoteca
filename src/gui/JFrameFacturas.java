@@ -346,6 +346,11 @@ public class JFrameFacturas extends JFrame {
     }
     
     private void cargarMesas() {
+    	String mesaSeleccionada = null;
+        Compra actual = (Compra) comboCompras.getSelectedItem();
+        if (actual != null) {
+            mesaSeleccionada = actual.getMesa();
+        }
         modeloComboCompras.removeAllElements();
 
         if (ventanaReservados == null) {
@@ -360,6 +365,14 @@ public class JFrameFacturas extends JFrame {
         for (InfoFacturacionMesa m : mesas) {
             if (m.getFacturacionTotalMesa() > 0) {
                 modeloComboCompras.addElement(crearCompraMesa(m));
+            }
+        }
+        if (mesaSeleccionada != null) {
+            for (int i = 0; i < modeloComboCompras.getSize(); i++) {
+                if (modeloComboCompras.getElementAt(i).getMesa().equals(mesaSeleccionada)) {
+                    comboCompras.setSelectedIndex(i);
+                    break;
+                }
             }
         }
     }
