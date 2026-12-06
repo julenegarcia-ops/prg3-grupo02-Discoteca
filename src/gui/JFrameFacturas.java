@@ -258,6 +258,8 @@ public class JFrameFacturas extends JFrame {
                 cerrarCompras();
             }
         });
+        
+        cargarMesas();
 
         // Seleccionar la primera compra al abrir la ventana si existe
         if (modeloComboCompras.getSize() > 0) {
@@ -342,6 +344,25 @@ public class JFrameFacturas extends JFrame {
         String hora = new SimpleDateFormat("HH:mm").format(ahora);
 
         return new Compra(fecha, hora, "Toda la noche", "", "Todas", productos);
+    }
+    
+    private void cargarMesas() {
+        modeloComboCompras.removeAllElements();
+
+        if (ventanaReservados == null) {
+            lblEstadoHilos.setText("No hay ninguna noche abierta. Abre primero 'Clientes VIP y palcos'.");
+            return;
+        }
+
+        List<InfoFacturacionMesa> mesas = ventanaReservados.getEstadoMesas();
+
+        modeloComboCompras.addElement(crearCompraNoche(mesas));
+
+        for (InfoFacturacionMesa m : mesas) {
+            if (m.getFacturacionTotalMesa() > 0) {
+                modeloComboCompras.addElement(crearCompraMesa(m));
+            }
+        }
     }
     
     public void calcularTotales() {
