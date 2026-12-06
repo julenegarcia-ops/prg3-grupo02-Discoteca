@@ -10,7 +10,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Random;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
@@ -380,17 +379,21 @@ public class JFrameFacturas extends JFrame {
     }
 
     private void abrirCompras() {
+    	if (ventanaReservados == null) {
+            JOptionPane.showMessageDialog(this, "No hay ninguna noche abierta. Abre primero 'Clientes VIP y palcos'.");
+            return;
+        }
         if (comprasAbiertas()) {
             JOptionPane.showMessageDialog(this, "La recepción automática de compras ya está abierta");
             return;
         }
         hilosCompras.clear();
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 1; i++) {
             HiloNuevasCompras hilo = new HiloNuevasCompras();
             hilosCompras.add(hilo);
             hilo.start();
         }
-        lblEstadoHilos.setText("Compras automáticas: activas (2 terminales)");
+        lblEstadoHilos.setText("Siguiendo la noche en directo...");
     }
 
     private void cerrarCompras() {
@@ -409,44 +412,13 @@ public class JFrameFacturas extends JFrame {
         return false;
     }
 
-    public synchronized void registrarNuevaCompraDesdeHilo(Compra nuevaCompra) {
-        SwingUtilities.invokeLater(() -> {
-            modeloComboCompras.addElement(nuevaCompra);
-        });
-    }
-
     private class HiloNuevasCompras extends Thread {
-        private Random random = new Random();
-        private final String[] NOMBRES = { "Iker Zubizarreta", "Nerea Agirre", "Unai Mendizabal", "Leire Goikoetxea" };
-        private final String[] DNIS = { "45678912D", "78912345E", "32165498F", "65498732G" };
-
         @Override
         public void run() {
             while (!isInterrupted()) {
                 try {
-                    Thread.sleep(3000 + random.nextInt(3000));
-
-                    SimpleDateFormat sdfFecha = new SimpleDateFormat("yyyy/MM/dd");
-                    SimpleDateFormat sdfHora = new SimpleDateFormat("HH:mm:ss");
-                    Date ahora = new Date();
-
-                    int idx = random.nextInt(NOMBRES.length);
-                    ArrayList<Producto> productosCompra = new ArrayList<>();
-
-                    // Añadimos 1 o 2 productos aleatorios del catálogo
-                    Producto p1 = catalogoProductos.get(random.nextInt(catalogoProductos.size()));
-                    productosCompra.add(new Producto(p1.getId(), p1.getNombre(), p1.getCategoria(), p1.getPrecio(), 1 + random.nextInt(3), 0));
-
-                    Compra compra = new Compra(
-                        sdfFecha.format(ahora),
-                        sdfHora.format(ahora),
-                        NOMBRES[idx],
-                        DNIS[idx],
-                        "Mesa " + (1 + random.nextInt(10)),
-                        productosCompra
-                    );
-
-                    registrarNuevaCompraDesdeHilo(compra);
+                    Thread.sleep(3000);
+                    SwingUtilities.invokeLater(() -> cargarMesas());
                 } catch (InterruptedException e) {
                     break;
                 }
