@@ -260,7 +260,6 @@ public class JFrameFacturas extends JFrame {
         });
 
         // Seleccionar la primera compra al abrir la ventana si existe
-        cargarComprasIniciales();
         if (modeloComboCompras.getSize() > 0) {
             comboCompras.setSelectedIndex(0);
         } else {
@@ -309,25 +308,6 @@ public class JFrameFacturas extends JFrame {
         calcularTotales();
     }
 
-    private void cargarComprasIniciales() {
-        // Compra 1
-        ArrayList<Producto> prod1 = new ArrayList<>();
-        prod1.add(new Producto(1, "Copa de ron", "Bebida", 10, 4, 0));
-        prod1.add(new Producto(2, "Coca-Cola", "Refresco", 4, 2, 0));
-        modeloComboCompras.addElement(new Compra("2026/11/15", "01:15", "Jon Ander Etxebarria", "12345678A", "VIP-1", prod1));
-
-        // Compra 2
-        ArrayList<Producto> prod2 = new ArrayList<>();
-        prod2.add(new Producto(3, "Cerveza", "Bebida", 5, 6, 0));
-        prod2.add(new Producto(1, "Copa de ron", "Bebida", 10, 2, 0));
-        modeloComboCompras.addElement(new Compra("2026/11/15", "01:42", "Ane Urrutia", "87654321B", "Mesa 4", prod2));
-
-        // Compra 3
-        ArrayList<Producto> prod3 = new ArrayList<>();
-        prod3.add(new Producto(2, "Coca-Cola", "Refresco", 4, 3, 0));
-        prod3.add(new Producto(3, "Cerveza", "Bebida", 5, 3, 0));
-        modeloComboCompras.addElement(new Compra("2026/11/15", "02:10", "Mikel Bilbao", "11223344C", "Barra 2", prod3));
-    }
 
     public void calcularTotales() {
         double base = 0.0;
