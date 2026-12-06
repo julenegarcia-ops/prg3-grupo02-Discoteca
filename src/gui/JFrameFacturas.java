@@ -58,9 +58,15 @@ public class JFrameFacturas extends JFrame {
     private JButton btnAbrirCompras, btnCerrarCompras;
     private JLabel lblEstadoHilos;
     private List<HiloNuevasCompras> hilosCompras = new ArrayList<>();
-
+    private Jframereservados ventanaReservados;
+    
     public JFrameFacturas() {
+    	this(null);
+    }
+    
+    public JFrameFacturas(Jframereservados ventanaReservados) {
         super();
+        this.ventanaReservados = ventanaReservados;
         setSize(950, 650);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -336,10 +342,6 @@ public class JFrameFacturas extends JFrame {
         lblIVADato.setText((Math.round(iva * 100.0) / 100.0) + " €");
         lblTotalDato.setText((Math.round(total * 100.0) / 100.0) + " €");
     }
-
-    // =========================================================================
-    // HILOS (Mismo estilo que JFrameEntradas)
-    // =========================================================================
 
     private void abrirCompras() {
         if (comprasAbiertas()) {
