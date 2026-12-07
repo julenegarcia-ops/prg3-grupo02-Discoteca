@@ -491,6 +491,7 @@ contenedorgestion.add(buscarcliente);
 						}
 					});
 					
+					panelbarra.removeAll();
 					panelbarra.add(detener);
 			        panelbarra.add(cancelar);
 			        
@@ -653,12 +654,14 @@ contenedorgestion.add(buscarcliente);
 	                //las mesas, y como hacer los cálculos correspondientes para que mi label se mueva hacia
 	                //las mesas que yo deseo. 
 	                if (tipo == TipoMesa.MESA_NORMAL) {
-	                    xDestino = panelpista.getWidth() - camarero.getWidth() - 5;
+	                    xDestino = panelpista.getWidth() - camarero.getWidth() - 12;
 	                    yDestino = botonMesa.getY() + (botonMesa.getHeight() / 2) - (camarero.getHeight() / 2);
 	                } else {
 	                    xDestino = botonMesa.getX() + (botonMesa.getWidth() / 2) - (camarero.getWidth() / 2);
-	                    yDestino = panelpista.getHeight() - camarero.getHeight() - 5;
+	                    yDestino = panelpista.getHeight() - camarero.getHeight() - 12;
 	                }
+	                xDestino = Math.max(10, Math.min(xDestino, panelpista.getWidth() - camarero.getWidth() - 10));
+	                yDestino = Math.max(10, Math.min(yDestino, panelpista.getHeight() - camarero.getHeight() - 10));
 
 	                try {
 	                    mover(xInicio, yInicio, xDestino, yDestino, 60);
