@@ -327,13 +327,10 @@ public class JFrameFacturas extends JFrame {
     private Compra crearCompraNoche(List<InfoFacturacionMesa> mesas) {
         ArrayList<Producto> productos = new ArrayList<>();
 
-        for (InfoFacturacionMesa m : mesas) {
-            if (m.getTotalReservasNoche() > 0) {
-                productos.add(new Producto(0, m.getNombreMesa() + " - Reserva", m.getTipoMesa(), m.getTotalReservasNoche(), 1, 0));
-            }
-            if (m.getTotalBebidasNoche() > 0) {
-                productos.add(new Producto(0, m.getNombreMesa() + " - Consumo", m.getTipoMesa(), m.getTotalBebidasNoche(), 1, 0));
-            }
+        for(InfoFacturacionMesa m: mesas) {
+        	if(m.getFacturacionTotalMesa() > 0) {
+        		productos.add(new Producto(0, m.getNombreMesa(), m.getTipoMesa(), m.getFacturacionTotalMesa(), 1, 0));
+        	}
         }
 
         Date ahora = new Date();
