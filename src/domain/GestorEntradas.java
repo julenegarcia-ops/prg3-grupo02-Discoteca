@@ -3,27 +3,33 @@ package domain;
 import java.util.ArrayList;
 import java.util.List;
 
+import jdbc.GestorBDEntradas;
+
 public class GestorEntradas {
 
+	private GestorBDEntradas bd = new GestorBDEntradas();
 	private List<Evento> eventos = new ArrayList<>();
 	private List<Entrada> entradas = new ArrayList<>();
 	private int siguienteNumero = 1;
 
+	// CARGAR DE LA BD
+	// los eventos (fechas) y las entradas vendidas ya no se inventan: salen de la BD
 	public GestorEntradas() {
-		//IAG (herramienta: Claude): eventos de prueba
-		eventos.add(new Evento(1, "Halloween", "31-10-2026", 20, 1.0));
-		eventos.add(new Evento(2, "Fiesta universitaria", "20-11-2026", 10, 0.8));
-		eventos.add(new Evento(3, "Nochevieja", "31-12-2026", 15, 1.2));
-	}
+		bd.inicializarBD();
+		eventos = bd.cargarFechas();
+		entradas = bd.cargarEntradas(eventos);
 
-	public synchronized int plazasLibres(Evento evento) {
-		int vendidas = 0;
+		// el siguiente numero es uno mas que el mayor que ya hay
 		for (Entrada e : entradas) {
-			if (e.getEvento() == evento) {
-				vendidas++;
+			if (e.getNumero() >= siguienteNumero) {
+				siguienteNumero = e.getNumero() + 1;
 			}
 		}
-		return evento.getAforo() - vendidas;
+	}
+
+	// el aforo libre se lee de la BD porque Garazi tambien lo gasta con sus reservas
+	public synchronized int plazasLibres(Evento evento) {
+		return bd.aforoLibre(evento.getId());
 	}
 
 	public double calcularPrecio(Evento evento, TipoEntrada tipo) {
@@ -34,16 +40,19 @@ public class GestorEntradas {
 	// synchronized: solo entra un hilo a la vez, asi no se vende la misma plaza dos veces
 	// devuelve null si no quedan plazas
 	public synchronized Entrada vender(Evento evento, TipoEntrada tipo, Canal canal, String nombre, String dni) {
-		if (plazasLibres(evento) <= 0) {
+		if (!bd.restarAforo(evento.getId(), 1)) {
 			return null;
 		}
 		Entrada nueva = new Entrada(siguienteNumero, evento, tipo, canal, nombre, dni, calcularPrecio(evento, tipo));
 		siguienteNumero++;
+		bd.insertarEntrada(nueva);
 		entradas.add(nueva);
 		return nueva;
 	}
 
 	public synchronized void devolver(Entrada entrada) {
+		bd.borrarEntrada(entrada.getNumero());
+		bd.sumarAforo(entrada.getEvento().getId(), 1);
 		entradas.remove(entrada);
 	}
 
