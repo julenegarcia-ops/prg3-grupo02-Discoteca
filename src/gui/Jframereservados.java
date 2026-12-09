@@ -682,15 +682,20 @@ contenedorgestion.add(buscarcliente);
 	                    mover(xDestino, yDestino, xInicio, yInicio, 60);
 	                    
 	                    String[] partes = producto.split(" - ");
+	                    String nombreBebida = partes[0].trim();
 	                    double preciounico = Double.parseDouble(partes[1].replace("€", "").trim());
 	                    double costePedido = preciounico * cantidad;
 	                    
-	                    for (Datomesa m : listaMesas) {
-	                        if (m.boton == botonMesa) {
-	                            m.facturacionbebidas += costePedido;
-	                            break;
-	                        }
-	                    }
+	                    SwingUtilities.invokeLater(() -> {
+	                    	for (Datomesa m : listaMesas) {
+		                        if (m.boton == botonMesa) {
+		                            m.facturacionbebidas += costePedido;
+		                            apuntarPedido(m, nombreBebida, preciounico, cantidad);
+		                            break;
+		                        }
+		                    }
+	                    });
+	                    
 	                    
 	                    SwingUtilities.invokeLater(() -> {
 	                        camarero.setVisible(false);
