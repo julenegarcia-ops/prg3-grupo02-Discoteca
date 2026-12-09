@@ -187,7 +187,7 @@ public class JFrameFacturas extends JFrame {
         pCentro.add(pSeleccionCompra, BorderLayout.NORTH);
 
         // Tabla con las 6 columnas exactas solicitadas
-        String[] columnas = { "ID", "Nombre", "Categoría", "Precio Individual", "Cantidad", "Importe" };
+        String[] columnas = { "ID", "Producto", "Categoría", "Precio", "Cantidad", "Importe" };
         modeloTabla = new DefaultTableModel(columnas, 0) {
             private static final long serialVersionUID = 1L;
 
