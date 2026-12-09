@@ -17,7 +17,6 @@ import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
-import javax.swing.BoxLayout;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -88,7 +87,6 @@ public class JFrameFacturas extends JFrame {
         // pNorte
         pNorte = new JPanel(new GridLayout(2, 1));
         add(pNorte, BorderLayout.NORTH);
-        pEncabezado = new JPanel(new BorderLayout());
 
         pEncabezado = new JPanel(new BorderLayout());
         pEncabezado.setBorder(BorderFactory.createCompoundBorder(
@@ -174,7 +172,6 @@ public class JFrameFacturas extends JFrame {
 
         // pCentro
         pCentro = new JPanel(new BorderLayout());
-        pCentro.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         add(pCentro, BorderLayout.CENTER);
 
         // Panel superior del centro con el JComboBox de compras
@@ -246,7 +243,6 @@ public class JFrameFacturas extends JFrame {
 
         // pSur
         pSur = new JPanel(new GridLayout(3, 1, 5, 5));
-        pTotal = new JPanel();
         add(pSur, BorderLayout.SOUTH);
 
         pTotal = new JPanel();
