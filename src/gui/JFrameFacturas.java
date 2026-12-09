@@ -313,8 +313,8 @@ public class JFrameFacturas extends JFrame {
         if (m.getTotalReservasNoche() > 0) {
             productos.add(new Producto(0, "Reserva", m.getTipoMesa(), m.getTotalReservasNoche(), 1, 0));
         }
-        if (m.getTotalBebidasNoche() > 0) {
-            productos.add(new Producto(0, "Consumo de bebidas", m.getTipoMesa(), m.getTotalBebidasNoche(), 1, 0));
+        for(Producto p: m.getPedidos()) {
+        	productos.add(new Producto(0, p.getNombre(), p.getCategoria(), p.getPrecio(), p.getStock(), 0));
         }
 
         Date ahora = new Date();
