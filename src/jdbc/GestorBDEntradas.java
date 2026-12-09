@@ -73,6 +73,7 @@ public class GestorBDEntradas {
 			stmt.execute(sqlEvento);
 			stmt.execute(sqlFecha);
 			stmt.execute(sqlEntrada);
+			stmt.execute(sqlReserva);
 
 			try (ResultSet rs = stmt.executeQuery(sqlCount)) {
 				if (rs.next() && rs.getInt(1) == 0) {
@@ -301,4 +302,83 @@ public class GestorBDEntradas {
 		}
 		return entradas;
 	}
+	  // INSERTAR RESERVA (ventana de eventos)
+    public boolean insertarReserva(ReservaEvento reserva) {
+            String sql = "INSERT INTO RESERVA (FECHA_ID, CLIENTE, DNI, PERSONAS) VALUES (?, ?, ?, ?)";
+            boolean insertado = false;
+
+            try (Connection con = DriverManager.getConnection(CONNECTION_STRING);
+                     PreparedStatement pst = con.prepareStatement(sql)) {
+
+                    pst.setInt(1, reserva.getEvento().getId());
+                    pst.setString(2, reserva.getCliente());
+                    pst.setString(3, reserva.getDni());
+                    pst.setInt(4, reserva.getPersonas());
+
+                    if (pst.executeUpdate() == 1) {
+                            System.out.printf("[DB] Reserva de %s guardada en la fecha %d.%n", reserva.getCliente(),
+                                            reserva.getEvento().getId());
+                            insertado = true;
+                    }
+            } catch (SQLException e) {
+                    System.err.printf("[DB] Error guardando la reserva: %s.%n", e.getMessage());
+            }
+
+            return insertado;
+    }
+
+    // BORRAR RESERVA
+    // en la ventana de eventos cada fecha tiene como mucho una reserva, así que se borra por la fecha
+    public void borrarReserva(int fechaId) {
+            String sql = "DELETE FROM RESERVA WHERE FECHA_ID = ?";
+
+            try (Connection con = DriverManager.getConnection(CONNECTION_STRING);
+                     PreparedStatement pst = con.prepareStatement(sql)) {
+
+                    pst.setInt(1, fechaId);
+                    pst.executeUpdate();
+            } catch (SQLException e) {
+                    System.err.format("* Error borrando la reserva: %s\n", e.getMessage());
+            }
+    }
+
+    // CARGAR RESERVAS
+    // igual que cargarEntradas: necesita las fechas ya cargadas (las de fechas MONTADAS no salen)
+    public List<ReservaEvento> cargarReservas(List<Evento> fechas) {
+            List<ReservaEvento> reservas = new ArrayList<>();
+            String sql = "SELECT FECHA_ID, CLIENTE, DNI, PERSONAS FROM RESERVA";
+
+            try (Connection con = DriverManager.getConnection(CONNECTION_STRING);
+                     Statement stmt = con.createStatement();
+                     ResultSet rs = stmt.executeQuery(sql)) {
+
+                    while (rs.next()) {
+                            for (Evento ev : fechas) {
+                                    if (ev.getId() == rs.getInt("FECHA_ID")) {
+                                            reservas.add(new ReservaEvento(ev, rs.getString("CLIENTE"), rs.getString("DNI"),
+                                                            rs.getInt("PERSONAS")));
+                                    }
+                            }
+                    }
+            } catch (SQLException e) {
+                    System.err.format("* Error cargando las reservas: %s\n", e.getMessage());
+            }
+            return reservas;
+    }
+
+    // MARCAR MONTADA
+    // cuando el hilo de montaje termina la fecha no se borra, solo deja de salir
+    public void marcarMontada(int fechaId) {
+            String sql = "UPDATE FECHA SET ESTADO = 'MONTADA' WHERE ID = ?";
+
+            try (Connection con = DriverManager.getConnection(CONNECTION_STRING);
+                     PreparedStatement pst = con.prepareStatement(sql)) {
+
+                    pst.setInt(1, fechaId);
+                    pst.executeUpdate();
+            } catch (SQLException e) {
+                    System.err.format("* Error marcando la fecha como montada: %s\n", e.getMessage());
+            }
+    }
+
 }

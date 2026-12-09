@@ -19,26 +19,22 @@ import domain.Evento;
 import domain.ReservaEvento;
 public class JDialogReservaEvento extends JDialog{
     private static final long serialVersionUID = 1L;
-    
+
     private static final int MAX_PERSONAS = 20; //en gestor entradas pone maximo 20
-	private int id;
-	private String tipo;
-	private String fecha;
-	private JTextField txtCliente;
-	private JTextField txtDni;
-	private JSpinner spinnerPersonas;
-	private ReservaEvento reserva = null;
-	
-	public JDialogReservaEvento(JFrame padre, int id, String tipo, String fecha) {
-        super(padre, "Reservar " + tipo, true); // modal: espera hasta que se cierre
-        this.id = id;
-        this.tipo = tipo;
+        private Evento fecha; // la fecha de la BD que se reserva
+        private JTextField txtCliente;
+        private JTextField txtDni;
+        private JSpinner spinnerPersonas;
+        private ReservaEvento reserva = null;
+
+        public JDialogReservaEvento(JFrame padre, Evento fecha) {
+        super(padre, "Reservar " + fecha.getNombre(), true); // modal: espera hasta que se cierre
         this.fecha = fecha;
 
         setSize(380, 260);
         setLocationRelativeTo(padre);
         setLayout(new BorderLayout(10, 10));
-        
+
         txtCliente = new JTextField();
         txtDni = new JTextField();
         spinnerPersonas = new JSpinner(new SpinnerNumberModel(10, 1, MAX_PERSONAS, 1));
@@ -46,9 +42,9 @@ public class JDialogReservaEvento extends JDialog{
         JPanel panelForm = new JPanel(new GridLayout(5, 2, 5, 5));
         panelForm.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         panelForm.add(new JLabel("Evento:"));
-        panelForm.add(new JLabel(tipo));
+        panelForm.add(new JLabel(fecha.getNombre()));
         panelForm.add(new JLabel("Fecha:"));
-        panelForm.add(new JLabel(fecha));
+        panelForm.add(new JLabel(fecha.getFecha()));
         panelForm.add(new JLabel("Cliente:"));
         panelForm.add(txtCliente);
         panelForm.add(new JLabel("DNI:"));
@@ -95,9 +91,8 @@ private void reservar() {
                 return;
         }
 
-        // el evento reservado es un Evento igual que los de la venta de entradas
-        Evento evento = new Evento(id, tipo, fecha, personas, 1.0);
-        reserva = new ReservaEvento(evento, cliente, dni);
+        // la reserva va a la fecha de la BD (la misma que usa la venta de entradas)
+        reserva = new ReservaEvento(fecha, cliente, dni, personas);
         dispose();
 }
 
@@ -105,6 +100,6 @@ public ReservaEvento getReserva() {
         return reserva;
 }
 
-	}
-	
+        }
+
 
