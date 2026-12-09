@@ -84,8 +84,12 @@ public class JFrameFacturas extends JFrame {
         // pNorte
         pNorte = new JPanel(new GridLayout(2, 1));
         add(pNorte, BorderLayout.NORTH);
+        pEncabezado = new JPanel(new BorderLayout());
 
         pEncabezado = new JPanel(new BorderLayout());
+        pEncabezado.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 3, 0, MORADO),
+                BorderFactory.createEmptyBorder(5, 10, 10, 10)));
         pNorte.add(pEncabezado);
 
         btnVolver = new JButton("Volver");
