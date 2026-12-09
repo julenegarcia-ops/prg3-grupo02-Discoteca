@@ -211,9 +211,13 @@ public class JFrameFacturas extends JFrame {
 
         // pSur
         pSur = new JPanel(new GridLayout(3, 1, 5, 5));
+        pTotal = new JPanel();
         add(pSur, BorderLayout.SOUTH);
 
         pTotal = new JPanel();
+        pTotal.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(3, 0, 0, 0, MORADO),
+                BorderFactory.createEmptyBorder(8, 0, 8, 0)));
         pSur.add(pTotal);
 
         lblBase = new JLabel("Base Imponible: ");
