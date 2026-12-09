@@ -32,6 +32,7 @@ import jdbc.GestorBD;
 
 public class JFrameFacturas extends JFrame {
     private static final long serialVersionUID = 1L;
+    private static final Color MORADO = new Color(124, 58, 237);
 
     private JPanel pNorte, pEncabezado, pDatos, pDatos1, pDatos2;
     private JPanel pCentro, pSeleccionCompra, pSur, pTotal, pBotones;
