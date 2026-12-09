@@ -220,6 +220,13 @@ public class JFrameFacturas extends JFrame {
             if (column == 0 || column == 3 || column == 4 || column == 5) {
                 result.setHorizontalAlignment(JLabel.RIGHT);
             }
+            if (column == 1 && value != null) {
+                ImageIcon foto = fotosBebidas.get(value.toString());
+                if (foto != null) {
+                    result.setIcon(foto);
+                    result.setIconTextGap(8);
+                }
+            }
             result.setOpaque(true);
             if (isSelected) {
                 result.setBackground(table.getSelectionBackground());
