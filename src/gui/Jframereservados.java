@@ -27,6 +27,8 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.border.TitledBorder;
 
+import domain.Producto;
+
 import javax.swing.JComboBox;
 import javax.swing.JTextField;
 import jdbc.GestorBD;
@@ -63,6 +65,7 @@ public class Jframereservados extends JFrame {
 	    
 	    double facturacionmesa = 0.0;
 	    double facturacionbebidas = 0.0;
+	    List<Producto> pedidos = new ArrayList<>();
 
 	    Datomesa(String nombre, TipoMesa tipo, EstadoMesa estado, JButton boton) {
 	        this.nombre = nombre;
@@ -728,6 +731,15 @@ contenedorgestion.add(buscarcliente);
 	        }
 	        
 	        
+	        private void apuntarPedido(Datomesa mesa, String nombre, double precio, int cantidad) {
+	        	for(Producto p: mesa.pedidos) {
+	        		if(p.getNombre().equals(nombre)) {
+	        			p.setStock(p.getStock()+cantidad);
+	        			return;
+	        		}
+	        	}
+	        	mesa.pedidos.add(new Producto(0, nombre, "Bebida", precio, cantidad, 0));
+	        }
 	        
 	        public List<InfoFacturacionMesa> getEstadoMesas() {
 	            List<InfoFacturacionMesa> listado = new ArrayList<>();
