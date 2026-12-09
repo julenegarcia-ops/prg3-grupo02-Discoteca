@@ -754,7 +754,8 @@ contenedorgestion.add(buscarcliente);
 	                    m.estado.name(),
 	                    m.cliente,
 	                    m.facturacionmesa,
-	                    m.facturacionbebidas
+	                    m.facturacionbebidas,
+	                    new ArrayList<>(m.pedidos)
 	                ));
 	            }
 	            return listado;
