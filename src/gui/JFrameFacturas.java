@@ -319,7 +319,14 @@ public class JFrameFacturas extends JFrame {
             productos.add(new Producto(0, "Reserva", m.getTipoMesa(), m.getTotalReservasNoche(), 1, 0));
         }
         for(Producto p: m.getPedidos()) {
-        	productos.add(new Producto(0, p.getNombre(), p.getCategoria(), p.getPrecio(), p.getStock(), 0));
+        	int id = 0;
+        	String categoria = p.getCategoria();
+        	Producto delInventario = productosInventario.get(p.getNombre());
+        	if(delInventario != null) {
+        		id = delInventario.getId();
+        		categoria = delInventario.getCategoria();
+        	}
+        	productos.add(new Producto(id, p.getNombre(), categoria, p.getPrecio(), p.getStock(), 0));
         }
 
         Date ahora = new Date();
