@@ -88,6 +88,11 @@ public class JFrameFacturas extends JFrame {
         pEncabezado = new JPanel(new BorderLayout());
         pNorte.add(pEncabezado);
 
+        btnVolver = new JButton("Volver");
+        btnVolver.setBackground(Color.WHITE);
+        btnVolver.setForeground(Color.BLACK);
+        btnVolver.addActionListener(e -> dispose());
+        
         JPanel tituloysub = new JPanel();
         tituloysub.setLayout(new BoxLayout(tituloysub, BoxLayout.Y_AXIS));
         JLabel lblTitulo = new JLabel("Facturas");
@@ -99,6 +104,7 @@ public class JFrameFacturas extends JFrame {
         tituloysub.add(lblInformacion);
 
         JPanel panelIzquierda = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        panelIzquierda.add(btnVolver);
         panelIzquierda.add(tituloysub);
         pEncabezado.add(panelIzquierda, BorderLayout.CENTER);
 
@@ -255,10 +261,6 @@ public class JFrameFacturas extends JFrame {
 
         btnAbrirCompras.addActionListener(e -> abrirCompras());
         btnCerrarCompras.addActionListener(e -> cerrarCompras());
-
-        btnVolver = new JButton("Volver");
-        pBotones.add(btnVolver);
-        btnVolver.addActionListener(e -> dispose());
 
         // Barra inferior de estado de hilos
         JPanel pEstado = new JPanel();
