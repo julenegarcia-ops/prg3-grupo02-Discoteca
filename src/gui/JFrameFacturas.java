@@ -79,11 +79,9 @@ public class JFrameFacturas extends JFrame {
 
         // pNorte
         pNorte = new JPanel(new GridLayout(2, 1));
-        pNorte.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         add(pNorte, BorderLayout.NORTH);
 
         pEncabezado = new JPanel();
-        pEncabezado.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         pNorte.add(pEncabezado);
 
         lblInformacion = new JLabel("Información de la discoteca - Bilbao");
@@ -92,7 +90,6 @@ public class JFrameFacturas extends JFrame {
 
         // pDatos
         pDatos = new JPanel(new GridLayout(2, 1));
-        pDatos.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         pNorte.add(pDatos);
 
         pDatos1 = new JPanel();
