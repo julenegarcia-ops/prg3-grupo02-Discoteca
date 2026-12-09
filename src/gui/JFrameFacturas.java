@@ -442,9 +442,9 @@ public class JFrameFacturas extends JFrame {
         double base = total / 1.21;
         double iva = total - base;
 
-        lblBaseDato.setText((Math.round(base * 100.0) / 100.0) + " €");
-        lblIVADato.setText((Math.round(iva * 100.0) / 100.0) + " €");
-        lblTotalDato.setText((Math.round(total * 100.0) / 100.0) + " €");
+        lblBaseDato.setText(String.format("%.2f €", base));
+        lblIVADato.setText(String.format("%.2f €", iva));
+        lblTotalDato.setText(String.format("%.2f €", total));
     }
 
     private void abrirCompras() {
