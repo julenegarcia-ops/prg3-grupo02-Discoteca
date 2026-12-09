@@ -2,6 +2,7 @@ package jdbc;
 //ESTE GESTOR SE ENCARGA DE EVENTOS, FECHAS Y ENTRADAS (LO COMPARTIMOS GARAZI Y YO)
 
 import java.sql.Connection;
+
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,6 +13,7 @@ import java.util.List;
 
 import domain.Canal;
 import domain.Entrada;
+import domain.ReservaEvento;
 import domain.Evento;
 import domain.TipoEntrada;
 
@@ -54,7 +56,15 @@ public class GestorBDEntradas {
 				+ "DNI TEXT NOT NULL, "
 				+ "PRECIO REAL NOT NULL, "
 				+ "FOREIGN KEY(FECHA_ID) REFERENCES FECHA(ID))";
-
+		
+		 String sqlReserva = "CREATE TABLE IF NOT EXISTS RESERVA ("
+                 + "ID INTEGER PRIMARY KEY AUTOINCREMENT, "
+                 + "FECHA_ID INTEGER NOT NULL, "
+                 + "CLIENTE TEXT NOT NULL, "
+                 + "DNI TEXT NOT NULL, "
+                 + "PERSONAS INTEGER NOT NULL, "
+                 + "FOREIGN KEY(FECHA_ID) REFERENCES FECHA(ID))";
+		 
 		String sqlCount = "SELECT COUNT(*) FROM EVENTO";
 
 		try (Connection con = DriverManager.getConnection(CONNECTION_STRING);

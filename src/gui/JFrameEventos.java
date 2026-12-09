@@ -1,6 +1,7 @@
 package gui;
 
 import java.awt.BorderLayout;
+
 import java.awt.CardLayout;
 import java.awt.Image;
 import javax.swing.ImageIcon;
@@ -14,7 +15,9 @@ import java.awt.event.MouseEvent;
 
 import java.awt.event.WindowAdapter; 
 import java.awt.event.WindowEvent;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -28,6 +31,7 @@ import javax.swing.SwingUtilities;
 
 import domain.Evento;
 import domain.ReservaEvento;
+import jdbc.GestorBDEntradas;
 
 
 public class JFrameEventos extends JFrame {
@@ -42,10 +46,12 @@ public class JFrameEventos extends JFrame {
 			"Fiesta de roles", "Graduación", "Privado" };
 
 	
-	private HashMap<String, String[]> fechasPorEvento = new HashMap<>();
+    private List<Evento> fechas = new ArrayList<>();  // todas las fechas de la BD (cada una es un Evento)
+    private Evento[] fechasActuales = new Evento[5];  // las fechas del evento seleccionado
+
 	private HashMap<String, ReservaEvento[]> reservasPorEvento = new HashMap<>();
     private int siguienteId = 100;
-	
+    private GestorBDEntradas bd; // base de datos compartida
 	private String eventoSeleccionado = null;
 
 	
@@ -76,7 +82,8 @@ public class JFrameEventos extends JFrame {
 		setSize(900, 650);
 		setLocationRelativeTo(null);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-
+		bd = new GestorBDEntradas();
+        bd.inicializarBD();
 		cargarDatos();
 
 		JPanel panelPrincipal = new JPanel(new BorderLayout(10, 10));
@@ -117,29 +124,16 @@ public class JFrameEventos extends JFrame {
 		add(panelPrincipal);
 	}
 
-	//DATOS HECHO CON IA
-
 	
-    private void cargarDatos() {
-        fechasPorEvento.put("Fiesta ibicenca",
-                        new String[] { "03-07-2027", "10-07-2027", "17-07-2027", "24-07-2027", "31-07-2027" });
-        fechasPorEvento.put("Fiesta tecno",
-                        new String[] { "05-12-2026", "12-12-2026", "19-12-2026", "09-01-2027", "16-01-2027" });
-        fechasPorEvento.put("Fiesta de máscaras",
-                        new String[] { "13-02-2027", "20-02-2027", "27-02-2027", "06-03-2027", "13-03-2027" });
-        fechasPorEvento.put("Fiesta de roles",
-                        new String[] { "28-11-2026", "23-01-2027", "30-01-2027", "06-02-2027", "20-03-2027" });
-        fechasPorEvento.put("Graduación",
-                        new String[] { "29-05-2027", "05-06-2027", "12-06-2027", "19-06-2027", "26-06-2027" });
-        fechasPorEvento.put("Privado",
-                        new String[] {"21-11-2026", "27-11-2026", "11-12-2026", "18-12-2026", "15-01-2027" });
+     private void cargarDatos() {
+         // las fechas salen de la BD (las MONTADAS no vienen)
+         fechas = bd.cargarFechas();
 
-        // Al principio todas las fechasestán libres (false = no reservada)
-        for (String tipo : TIPOS_EVENTO) {
-            reservasPorEvento.put(tipo, new ReservaEvento[5]);
-        }
-}
-		
+         // Al principio todas las fechas están libres
+         for (String tipo : TIPOS_EVENTO) {
+             reservasPorEvento.put(tipo, new ReservaEvento[5]);
+         }
+     }
 	
 
 //BOTONES DE EVENTOS
@@ -273,28 +267,41 @@ public class JFrameEventos extends JFrame {
     return panelMontaje;
 }
 	
-	
-	
-	
-	
-	// pinta las 5 fechas del evento seleccionado
-	private void mostrarFechas() {
-        cardsFechas.show(panelCartas, "FECHAS"); // quita la imagen y enseña las fechas
-        lblEventoActual.setText("Evento: " + eventoSeleccionado);
-		lblEventoActual.setText("Evento: " + eventoSeleccionado);
-		for (int i = 0; i < lblFechas.length; i++) {
-			lblFechas[i].setVisible(true);
-			actualizarFecha(i);
-		}
-	}
+	  private void mostrarFechas() {
+	        cardsFechas.show(panelCartas, "FECHAS"); // quita la imagen y enseña las fechas
+	                lblEventoActual.setText("Evento: " + eventoSeleccionado);
+
+	                // busco en la lista de la BD las fechas de este evento
+	                int n = 0;
+	                for (Evento f : fechas) {
+	                        if (f.getNombre().equals(eventoSeleccionado) && n < fechasActuales.length) {
+	                                fechasActuales[n] = f;
+	                                n++;
+	                        }
+	                }
+
+	                for (int i = 0; i < lblFechas.length; i++) {
+	                        if (i < n) {
+	                                lblFechas[i].setVisible(true);
+	                                actualizarFecha(i);
+	                        } else {
+	                                // esa fecha ya se monto y no sale
+	                                fechasActuales[i] = null;
+	                                lblFechas[i].setVisible(false);
+	                        }
+	                }
+	        }
 
 	
 	private void actualizarFecha(int posicion) {
 		if (eventoSeleccionado == null) {
 			return;
 		}
-		String fecha = fechasPorEvento.get(eventoSeleccionado)[posicion];
-		if (estaReservada(posicion)) {
+		 if (fechasActuales[posicion] == null) {
+             return;
+     }
+     String fecha = fechasActuales[posicion].getFecha();
+     if (estaReservada(posicion)) {
             ReservaEvento r = reservasPorEvento.get(eventoSeleccionado)[posicion];
             lblFechas[posicion].setText(fecha + " - RESERVADO (" + r.getCliente() + ")");
 			lblFechas[posicion].setBackground(COLOR_RESERVADO);
@@ -310,7 +317,8 @@ public class JFrameEventos extends JFrame {
 	}
 
     private void reservarFecha(int posicion) {
-        String fecha = fechasPorEvento.get(eventoSeleccionado)[posicion];
+    	 String fecha = fechasActuales[posicion].getFecha();
+
 
         JDialogReservaEvento dialogo = new JDialogReservaEvento(this, siguienteId, eventoSeleccionado, fecha);
         dialogo.setVisible(true); // modal: el código se para aquí hasta que se cierre
