@@ -238,6 +238,16 @@ public class JFrameFacturas extends JFrame {
         lblTotalDato = new JLabel("          ");
         lblTotalDato.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         pTotal.add(lblTotalDato);
+        
+        Font fuenteTotales = new Font("Arial", Font.PLAIN, 15);
+        lblBase.setFont(fuenteTotales);
+        lblIVA.setFont(fuenteTotales);
+        lblBaseDato.setFont(fuenteTotales.deriveFont(Font.BOLD));
+        lblIVADato.setFont(fuenteTotales.deriveFont(Font.BOLD));
+
+        Font fuenteTotal = new Font("Arial", Font.BOLD, 22);
+        lblTotal.setFont(fuenteTotal);
+        lblTotalDato.setFont(fuenteTotal);
 
         // pBotones
         pBotones = new JPanel();
