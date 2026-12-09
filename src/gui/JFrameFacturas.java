@@ -30,6 +30,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
 
 import domain.Producto;
 import jdbc.GestorBD;
@@ -198,9 +199,30 @@ public class JFrameFacturas extends JFrame {
         };
 
         tabla = new JTable(modeloTabla);
-        tabla.setShowGrid(true);
-        tabla.setGridColor(Color.GRAY);
         tabla.getTableHeader().setReorderingAllowed(false);
+        tabla.setRowHeight(34);
+        tabla.setShowGrid(false);
+        tabla.setShowHorizontalLines(true);
+        tabla.setGridColor(new Color(235, 233, 242));
+        tabla.setSelectionBackground(new Color(240, 236, 252));
+        tabla.setSelectionForeground(Color.BLACK);
+
+        TableCellRenderer renderer = (table, value, isSelected, hasFocus, row, column) -> {
+            JLabel result = new JLabel();
+            if (value != null) {
+                result.setText(value.toString());
+            }
+            result.setFont(table.getFont().deriveFont(Font.BOLD));
+            result.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+            result.setOpaque(true);
+            if (isSelected) {
+                result.setBackground(table.getSelectionBackground());
+            } else {
+                result.setBackground(Color.WHITE);
+            }
+            return result;
+        };
+        tabla.setDefaultRenderer(Object.class, renderer);
 
         spConsumo = new JScrollPane(tabla);
         spConsumo.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
