@@ -248,6 +248,9 @@ public class JFrameFacturas extends JFrame {
         Font fuenteTotal = new Font("Arial", Font.BOLD, 22);
         lblTotal.setFont(fuenteTotal);
         lblTotalDato.setFont(fuenteTotal);
+        
+        lblTotal.setForeground(MORADO);
+        lblTotalDato.setForeground(MORADO);
 
         // pBotones
         pBotones = new JPanel();
