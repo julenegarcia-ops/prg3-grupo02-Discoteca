@@ -342,13 +342,13 @@ public class JFrameFacturas extends JFrame {
             }
 
             Object[] fila = {
-                id,
-                p.getNombre(),
-                p.getCategoria(),
-                precioIndividual + " €",
-                cantidad,
-                importe + " €"
-            };
+                    id,
+                    p.getNombre(),
+                    p.getCategoria(),
+                    String.format("%.2f €", precioIndividual),
+                    cantidad,
+                    String.format("%.2f €", importe)
+                };
             modeloTabla.addRow(fila);
         }
 
