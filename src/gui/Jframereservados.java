@@ -47,13 +47,13 @@ public class Jframereservados extends JFrame {
 	private JFrameInventario ventanaInventario;
 
 	private String[] nombresrandom = {
-		    "Ander", "Lucía", "Unai", "Irati", "Mikel", 
-		    "Ane", "Jon", "Nerea", "Iker", "Leire", "Gorka", "Maite"
+		    "Elyan", "Joritz", "Garazi", "Iñigo", "Julene", 
+		    "Wizin", "Yandel", "Fito", "Extre", "Duki", "Fernando", "Ariana"
 		};
 	
 	private String[] apellidosrandom = {
-		    "García", "Etxebarria", "Martínez", "López", "Agirre",
-		    "Fernández", "Gómez", "Zubizarreta", "Sánchez", "Pérez", "Ruiz", "Mendizabal"
+		    "Pérez", "Garcia", "Castaño", "Frias", "Medina",
+		    "Aceituna", "Playa del Norte", "Moduro", "Costa", "Grande", "y Fitipaldis"
 		};
 	
 	private static class Datomesa {
