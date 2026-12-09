@@ -244,6 +244,7 @@ public class JFrameFacturas extends JFrame {
         pSur.add(pBotones);
 
         btnImprimir = new JButton("Imprimir");
+        estiloBoton(btnImprimir);
         pBotones.add(btnImprimir);
         btnImprimir.addActionListener(e -> {
             try {
@@ -254,12 +255,15 @@ public class JFrameFacturas extends JFrame {
         });
 
         btnNuevaFactura = new JButton("Nueva factura");
+        estiloBoton(btnNuevaFactura);
         pBotones.add(btnNuevaFactura);
         btnNuevaFactura.addActionListener(e -> nuevaFactura());
 
         // Botones de hilos (mismo patrón que JFrameEntradas)
         btnAbrirCompras = new JButton("Iniciar seguimiento");
         btnCerrarCompras = new JButton("Detener seguimiento");
+        estiloBoton(btnAbrirCompras);                
+        estiloBoton(btnCerrarCompras);
         pBotones.add(btnAbrirCompras);
         pBotones.add(btnCerrarCompras);
 
@@ -289,6 +293,11 @@ public class JFrameFacturas extends JFrame {
         }
 
         setVisible(true);
+    }
+    
+    private void estiloBoton(JButton boton) {
+        boton.setBackground(MORADO);
+        boton.setForeground(Color.WHITE);
     }
 
     private void cargarCompraSeleccionada() {
