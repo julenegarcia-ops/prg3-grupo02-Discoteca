@@ -9,7 +9,9 @@ import java.awt.event.WindowEvent;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
@@ -26,6 +28,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 import domain.Producto;
+import jdbc.GestorBD;
 
 public class JFrameFacturas extends JFrame {
     private static final long serialVersionUID = 1L;
@@ -57,6 +60,7 @@ public class JFrameFacturas extends JFrame {
     private JLabel lblEstadoHilos;
     private List<HiloNuevasCompras> hilosCompras = new ArrayList<>();
     private Jframereservados ventanaReservados;
+    private Map<String, Producto> productosInventario = new HashMap<>();
     
     public JFrameFacturas() {
     	this(null);
@@ -70,6 +74,7 @@ public class JFrameFacturas extends JFrame {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         lProducto = new ArrayList<Producto>();
+        cargarInventario();
 
         // pNorte
         pNorte = new JPanel(new GridLayout(2, 1));
@@ -338,6 +343,13 @@ public class JFrameFacturas extends JFrame {
         String hora = new SimpleDateFormat("HH:mm").format(ahora);
 
         return new Compra(fecha, hora, "Toda la noche", "", "Todas", productos);
+    }
+    
+    private void cargarInventario() {
+    	GestorBD gestorBD = new GestorBD();
+    	for(Producto p: gestorBD.cargarproductos()) {
+    		productosInventario.put(p.getNombre(), p);
+    	}
     }
     
     private void cargarMesas() {
