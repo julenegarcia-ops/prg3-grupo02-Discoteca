@@ -731,16 +731,6 @@ contenedorgestion.add(buscarcliente);
 	        }
 	        
 	        
-	        private void apuntarPedido(Datomesa mesa, String nombre, double precio, int cantidad) {
-	        	for(Producto p: mesa.pedidos) {
-	        		if(p.getNombre().equals(nombre)) {
-	        			p.setStock(p.getStock()+cantidad);
-	        			return;
-	        		}
-	        	}
-	        	mesa.pedidos.add(new Producto(0, nombre, "Bebida", precio, cantidad, 0));
-	        }
-
 	        public List<InfoFacturacionMesa> getEstadoMesas() {
 	            List<InfoFacturacionMesa> listado = new ArrayList<>();
 	            for (Datomesa m : listaMesas) {
