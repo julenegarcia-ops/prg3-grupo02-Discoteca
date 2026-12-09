@@ -211,32 +211,27 @@ public class JFrameFacturas extends JFrame {
 
         // pSur
         pSur = new JPanel(new GridLayout(3, 1, 5, 5));
-        pSur.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         add(pSur, BorderLayout.SOUTH);
 
         pTotal = new JPanel();
-        pTotal.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         pSur.add(pTotal);
 
         lblBase = new JLabel("Base Imponible: ");
         pTotal.add(lblBase);
 
         lblBaseDato = new JLabel("          ");
-        lblBaseDato.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         pTotal.add(lblBaseDato);
 
         lblIVA = new JLabel("IVA(21%): ");
         pTotal.add(lblIVA);
 
         lblIVADato = new JLabel("          ");
-        lblIVADato.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         pTotal.add(lblIVADato);
 
         lblTotal = new JLabel("Total a pagar: ");
         pTotal.add(lblTotal);
 
         lblTotalDato = new JLabel("          ");
-        lblTotalDato.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         pTotal.add(lblTotalDato);
         
         Font fuenteTotales = new Font("Arial", Font.PLAIN, 15);
