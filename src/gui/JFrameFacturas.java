@@ -3,6 +3,8 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -14,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.BoxLayout;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -81,12 +85,22 @@ public class JFrameFacturas extends JFrame {
         pNorte = new JPanel(new GridLayout(2, 1));
         add(pNorte, BorderLayout.NORTH);
 
-        pEncabezado = new JPanel();
+        pEncabezado = new JPanel(new BorderLayout());
         pNorte.add(pEncabezado);
 
+        JPanel tituloysub = new JPanel();
+        tituloysub.setLayout(new BoxLayout(tituloysub, BoxLayout.Y_AXIS));
+        JLabel lblTitulo = new JLabel("Facturas");
+        lblTitulo.setFont(new Font("Arial", Font.BOLD, 18));
         lblInformacion = new JLabel("Información de la discoteca - Bilbao");
-        lblInformacion.setHorizontalAlignment(JLabel.CENTER);
-        pEncabezado.add(lblInformacion);
+        lblInformacion.setFont(lblInformacion.getFont().deriveFont(Font.ITALIC, 10));
+        lblInformacion.setForeground(Color.GRAY);
+        tituloysub.add(lblTitulo);
+        tituloysub.add(lblInformacion);
+
+        JPanel panelIzquierda = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        panelIzquierda.add(tituloysub);
+        pEncabezado.add(panelIzquierda, BorderLayout.CENTER);
 
         // pDatos
         pDatos = new JPanel(new GridLayout(2, 1));
