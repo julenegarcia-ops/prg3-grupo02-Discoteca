@@ -214,6 +214,9 @@ public class JFrameFacturas extends JFrame {
             }
             result.setFont(table.getFont().deriveFont(Font.BOLD));
             result.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+            if (column == 0 || column == 3 || column == 4 || column == 5) {
+                result.setHorizontalAlignment(JLabel.RIGHT);
+            }
             result.setOpaque(true);
             if (isSelected) {
                 result.setBackground(table.getSelectionBackground());
