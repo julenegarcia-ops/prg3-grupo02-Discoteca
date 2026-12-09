@@ -297,9 +297,13 @@ public class JFrameFacturas extends JFrame {
             double precioIndividual = p.getPrecio();
             int cantidad = p.getStock();
             double importe = Math.round((precioIndividual * cantidad) * 100.0) / 100.0;
+            Object id = "";
+            if(p.getId() != 0) {
+            	id = p.getId();
+            }
 
             Object[] fila = {
-                p.getId(),
+                id,
                 p.getNombre(),
                 p.getCategoria(),
                 precioIndividual + " €",
