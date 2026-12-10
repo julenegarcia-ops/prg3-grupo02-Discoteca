@@ -646,12 +646,33 @@ public class JFrameFacturas extends JFrame {
         JLabel lblNumFacturas = new JLabel("Facturas guardadas: " + historialFacturas.size());
         lblNumFacturas.setFont(new Font("Arial", Font.BOLD, 14));
         pResumen.add(lblNumFacturas);
+        
+        double ganancia = sumarFacturas(historialFacturas, 0);
+        double base = ganancia / 1.21;
+        double iva = ganancia - base;
+
+        JLabel lblGanancia = new JLabel("Ganancia total de la noche: " + String.format("%.2f €", ganancia));
+        lblGanancia.setFont(new Font("Arial", Font.BOLD, 18));
+        lblGanancia.setForeground(MORADO);
+        pResumen.add(lblGanancia);
+
+        JLabel lblDesglose = new JLabel(String.format("(sin IVA %.2f € · IVA %.2f €)", base, iva));
+        lblDesglose.setForeground(Color.GRAY);
+        pResumen.add(lblDesglose);
 
         JPanel pHistorial = new JPanel(new BorderLayout(0, 10));
         pHistorial.add(scroll, BorderLayout.CENTER);
         pHistorial.add(pResumen, BorderLayout.SOUTH);
 
         JOptionPane.showMessageDialog(this, pHistorial, "Historial de la noche", JOptionPane.PLAIN_MESSAGE);
+    }
+    
+ // Suma recursiva de los totales de las facturas guardadas
+    private double sumarFacturas(List<FacturaEmitida> facturas, int indice) {
+        if (indice == facturas.size()) {
+            return 0; // caso base: ya no quedan facturas
+        }
+        return facturas.get(indice).getTotal() + sumarFacturas(facturas, indice + 1);
     }
     
     private String generarNumeroFactura() {
