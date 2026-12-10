@@ -573,6 +573,15 @@ public class JFrameFacturas extends JFrame {
     }
     
     private void guardarFacturaActual() {
+    	if (lProducto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No hay nada que guardar: la factura está vacía.");
+            return;
+        }
+        if (txtMesa.getText().equals("Todas")) {
+            JOptionPane.showMessageDialog(this,
+                    "'Toda la noche' es solo un resumen. Guarda la factura de cada mesa.");
+            return;
+        }
         double total = 0.0;
         for (Producto p : lProducto) {
             total += p.getPrecio() * p.getStock();
