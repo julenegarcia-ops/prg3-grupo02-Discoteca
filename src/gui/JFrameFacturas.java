@@ -619,6 +619,36 @@ public class JFrameFacturas extends JFrame {
             return mesa + " - " + nombreCliente + " - " + total;
         }
     }
+    
+ // Factura ya guardada en el historial
+    private static class FacturaEmitida {
+        private String numero;
+        private String fecha;
+        private String hora;
+        private String mesa;
+        private String cliente;
+        private double total;
+        private List<Producto> lineas;
+
+        public FacturaEmitida(String numero, String fecha, String hora, String mesa,
+                              String cliente, double total, List<Producto> lineas) {
+            this.numero = numero;
+            this.fecha = fecha;
+            this.hora = hora;
+            this.mesa = mesa;
+            this.cliente = cliente;
+            this.total = total;
+            this.lineas = lineas;
+        }
+
+        public String getNumero() { return numero; }
+        public String getFecha() { return fecha; }
+        public String getHora() { return hora; }
+        public String getMesa() { return mesa; }
+        public String getCliente() { return cliente; }
+        public double getTotal() { return total; }
+        public List<Producto> getLineas() { return lineas; }
+    }
 
     public static void main(String[] args) {
         new JFrameFacturas();
