@@ -59,8 +59,8 @@ public class JFrameFacturas extends JFrame {
     private DefaultTableModel modeloTabla;
     private JTable tabla;
     private JScrollPane spConsumo;
-    private JButton btnImprimir, btnNuevaFactura, btnVolver;
-
+    private JButton btnImprimir, btnNuevaFactura, btnVolver, btnGuardarFactura;
+    
     // Hilos para simular compras entrando en tiempo real al ComboBox
     private JButton btnAbrirCompras, btnCerrarCompras;
     private JLabel lblEstadoHilos;
@@ -302,6 +302,10 @@ public class JFrameFacturas extends JFrame {
         estiloBoton(btnNuevaFactura);
         pBotones.add(btnNuevaFactura);
         btnNuevaFactura.addActionListener(e -> nuevaFactura());
+        btnGuardarFactura = new JButton("Guardar factura");
+        estiloBoton(btnGuardarFactura);
+        pBotones.add(btnGuardarFactura);
+        btnGuardarFactura.addActionListener(e -> guardarFacturaActual());
 
         // Botones de hilos (mismo patrón que JFrameEntradas)
         btnAbrirCompras = new JButton("Iniciar seguimiento");
