@@ -659,6 +659,11 @@ public class JFrameFacturas extends JFrame {
         JLabel lblDesglose = new JLabel(String.format("(sin IVA %.2f € · IVA %.2f €)", base, iva));
         lblDesglose.setForeground(Color.GRAY);
         pResumen.add(lblDesglose);
+        
+        FacturaEmitida mayor = facturaMasAlta(historialFacturas, 0);
+        JLabel lblMayor = new JLabel("Factura más alta: " + mayor.getNumero() + " - " + mayor.getMesa()
+                + " - " + String.format("%.2f €", mayor.getTotal()));
+        pResumen.add(lblMayor);
 
         JPanel pHistorial = new JPanel(new BorderLayout(0, 10));
         pHistorial.add(scroll, BorderLayout.CENTER);
@@ -673,6 +678,19 @@ public class JFrameFacturas extends JFrame {
             return 0; // caso base: ya no quedan facturas
         }
         return facturas.get(indice).getTotal() + sumarFacturas(facturas, indice + 1);
+    }
+    
+ // Busca recursivamente la factura con el total más alto
+    private FacturaEmitida facturaMasAlta(List<FacturaEmitida> facturas, int indice) {
+        if (indice == facturas.size() - 1) {
+            return facturas.get(indice); // caso base: solo queda una factura
+        }
+        FacturaEmitida actual = facturas.get(indice);
+        FacturaEmitida mayorDelResto = facturaMasAlta(facturas, indice + 1);
+        if (actual.getTotal() >= mayorDelResto.getTotal()) {
+            return actual;
+        }
+        return mayorDelResto;
     }
     
     private String generarNumeroFactura() {
