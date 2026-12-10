@@ -51,7 +51,7 @@ public class JFrameFacturas extends JFrame {
     private JComboBox<Compra> comboCompras;
     private DefaultComboBoxModel<Compra> modeloComboCompras;
 
-    private int contadorFactura = 1;
+    private static int contadorFactura = 1;
 
     private JTextField txtNumeroFactura, txtFecha, txtHora;
     private JTextField txtMesa, txtCliente, txtDNI;
@@ -68,6 +68,7 @@ public class JFrameFacturas extends JFrame {
     private Jframereservados ventanaReservados;
     private Map<String, Producto> productosInventario = new HashMap<>();
     private Map<String, ImageIcon> fotosBebidas = new HashMap<>();
+    private static List<FacturaEmitida> historialFacturas = new ArrayList<>();
     
     public JFrameFacturas() {
     	this(null);
