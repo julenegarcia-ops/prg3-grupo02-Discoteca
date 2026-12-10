@@ -567,7 +567,30 @@ public class JFrameFacturas extends JFrame {
         modeloTabla.setRowCount(0);
         calcularTotales();
     }
+    
+    private void guardarFacturaActual() {
+        double total = 0.0;
+        for (Producto p : lProducto) {
+            total += p.getPrecio() * p.getStock();
+        }
 
+        FacturaEmitida factura = new FacturaEmitida(
+                txtNumeroFactura.getText(),
+                txtFecha.getText(),
+                txtHora.getText(),
+                txtMesa.getText(),
+                txtCliente.getText(),
+                total,
+                new ArrayList<>(lProducto));
+
+        historialFacturas.add(factura);
+
+        JOptionPane.showMessageDialog(this,
+                "Factura " + factura.getNumero() + " guardada (" + String.format("%.2f €", total) + ")");
+
+        txtNumeroFactura.setText(generarNumeroFactura());
+    }
+    
     private String generarNumeroFactura() {
         SimpleDateFormat sdfFechaFactura = new SimpleDateFormat("yyyyMMdd");
         String fechaStr = sdfFechaFactura.format(new Date());
