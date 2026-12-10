@@ -572,10 +572,10 @@ public class JFrameInventario extends JFrame{
 		
 		//creo un panel para poner una detras de otra y con separacion y luego eso ponerlo en la principal
 		JPanel panelTarjetas = new JPanel(new GridLayout(1,4,12,0));
-		panelTarjetas.add(crearTarjetas("Productos", lblnumproductos,Color.BLACK, "en total"));
-		panelTarjetas.add(crearTarjetas("Stock bajo", lblstockbajo,AMBAR, "por debajo del stock minimo"));
-		panelTarjetas.add(crearTarjetas("Agotados", lblstockagotado,Color.RED.darker(), "estan agotados, reponer!"));
-		panelTarjetas.add(crearTarjetas("Valor total", lblprecio,MORADO, "precio x total"));
+		panelTarjetas.add(crearTarjetas("Productos", lblnumproductos));
+		panelTarjetas.add(crearTarjetas("Stock bajo", lblstockbajo));
+		panelTarjetas.add(crearTarjetas("Agotados", lblstockagotado));
+		panelTarjetas.add(crearTarjetas("Valor total", lblprecio));
 		
 		//para que se le añadan los datos a las tarjetas
 		actualizarResumen();
@@ -694,9 +694,9 @@ public class JFrameInventario extends JFrame{
 	//una funcion para que cree el panel de las tarjetas de informacion ya que sino tendria que repetir
 	//codigo muchas veces.
 	
-	private JPanel crearTarjetas(String titulo, JLabel lblnumero, Color colorNumero, String pie) {
+	private JPanel crearTarjetas(String titulo, JLabel lblnumero) {
 		JPanel tarjeta = new JPanel();
-		tarjeta.setLayout(new BoxLayout(tarjeta, BoxLayout.Y_AXIS));
+		tarjeta.setLayout(new GridLayout(0, 1));
 		tarjeta.setBackground(Color.WHITE);
 		tarjeta.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.BLACK), BorderFactory.createEmptyBorder(10,14,10,14)));
 		
@@ -704,18 +704,15 @@ public class JFrameInventario extends JFrame{
 		JLabel lbltitutlo = new JLabel(titulo);
 		lbltitutlo.setForeground(Color.GRAY);
 		
-		//el numero que va en grande y el color varia de si hablamos de los agotados, o los productos totales...
-		lblnumero.setForeground(colorNumero);
+		//el numero que va en grande
+		lblnumero.setForeground(Color.black);
 		lblnumero.setFont(lblnumero.getFont().deriveFont(Font.BOLD,22));
 		
-		// de que es la informacion 
-		JLabel lblpie = new JLabel(pie);
-		lblpie.setForeground(Color.GRAY);
-		lblpie.setFont(lblpie.getFont().deriveFont(Font.ITALIC,10));
+		lbltitutlo.setHorizontalAlignment(JLabel.RIGHT);
+		lblnumero.setHorizontalAlignment(JLabel.RIGHT);
 		
 		tarjeta.add(lbltitutlo);
 		tarjeta.add(lblnumero);
-		tarjeta.add(lblpie);
 		
 		return tarjeta;
 		
