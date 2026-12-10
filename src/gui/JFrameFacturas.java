@@ -59,7 +59,7 @@ public class JFrameFacturas extends JFrame {
     private DefaultTableModel modeloTabla;
     private JTable tabla;
     private JScrollPane spConsumo;
-    private JButton btnImprimir, btnNuevaFactura, btnVolver, btnGuardarFactura;
+    private JButton btnImprimir, btnNuevaFactura, btnVolver, btnGuardarFactura, btnHistorial;
     
     // Hilos para simular compras entrando en tiempo real al ComboBox
     private JButton btnAbrirCompras, btnCerrarCompras;
@@ -306,7 +306,12 @@ public class JFrameFacturas extends JFrame {
         estiloBoton(btnGuardarFactura);
         pBotones.add(btnGuardarFactura);
         btnGuardarFactura.addActionListener(e -> guardarFacturaActual());
-
+        
+        btnHistorial = new JButton("Historial");
+        estiloBoton(btnHistorial);
+        pBotones.add(btnHistorial);
+        btnHistorial.addActionListener(e -> mostrarHistorial());
+        
         // Botones de hilos (mismo patrón que JFrameEntradas)
         btnAbrirCompras = new JButton("Iniciar seguimiento");
         btnCerrarCompras = new JButton("Detener seguimiento");
@@ -602,6 +607,51 @@ public class JFrameFacturas extends JFrame {
                 "Factura " + factura.getNumero() + " guardada (" + String.format("%.2f €", total) + ")");
 
         txtNumeroFactura.setText(generarNumeroFactura());
+    }
+    
+    private void mostrarHistorial() {
+        if (historialFacturas.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Todavía no se ha guardado ninguna factura esta noche.");
+            return;
+        }
+
+        String[] columnas = { "Nº factura", "Hora", "Mesa", "Cliente", "Total" };
+        DefaultTableModel modeloHistorial = new DefaultTableModel(columnas, 0) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        for (FacturaEmitida f : historialFacturas) {
+            Object[] fila = {
+                    f.getNumero(),
+                    f.getHora(),
+                    f.getMesa(),
+                    f.getCliente(),
+                    String.format("%.2f €", f.getTotal())
+            };
+            modeloHistorial.addRow(fila);
+        }
+
+        JTable tablaHistorial = new JTable(modeloHistorial);
+        tablaHistorial.getTableHeader().setReorderingAllowed(false);
+        tablaHistorial.setRowHeight(28);
+        JScrollPane scroll = new JScrollPane(tablaHistorial);
+        scroll.setPreferredSize(new Dimension(600, 250));
+
+        JPanel pResumen = new JPanel(new GridLayout(0, 1));
+        JLabel lblNumFacturas = new JLabel("Facturas guardadas: " + historialFacturas.size());
+        lblNumFacturas.setFont(new Font("Arial", Font.BOLD, 14));
+        pResumen.add(lblNumFacturas);
+
+        JPanel pHistorial = new JPanel(new BorderLayout(0, 10));
+        pHistorial.add(scroll, BorderLayout.CENTER);
+        pHistorial.add(pResumen, BorderLayout.SOUTH);
+
+        JOptionPane.showMessageDialog(this, pHistorial, "Historial de la noche", JOptionPane.PLAIN_MESSAGE);
     }
     
     private String generarNumeroFactura() {
