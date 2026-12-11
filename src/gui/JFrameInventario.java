@@ -1100,18 +1100,20 @@ g.fillRect(x, y, relleno, alto);
 			g.setColor(fondo);
 			g.fillRect(0, 0, getWidth(), getHeight());
 
-			// Dejo hueco a la derecha para el número
-			int alto = 8;
-			int anchoNumero = 36;
-			pintarBarra(g, 8, (getHeight() - alto) / 2, getWidth() - 16 - anchoNumero, alto, stock, stockmin);
+			// barra más alta para que quepa el número dentro, ocupando todo el ancho
+			int altoBarra = 18;
+			int xBarra = 8;
+			int yBarra = (getHeight() - altoBarra) / 2;
+			int anchoBarra = getWidth() - 16;
+			pintarBarra(g, xBarra, yBarra, anchoBarra, altoBarra, stock, stockmin);
 
-			// Pinto el número de stock a la derecha de la barra
+			// número centrado dentro de la barra
 			g.setFont(getFont());
 			g.setColor(Color.BLACK);
 			FontMetrics fm = g.getFontMetrics();
 			String texto = String.valueOf(stock);
-			int x = getWidth() - 8 - fm.stringWidth(texto);                // pegado a la derecha
-			int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();   // centrado en vertical
+			int x = xBarra + (anchoBarra - fm.stringWidth(texto)) / 2;
+			int y = yBarra + (altoBarra - fm.getHeight()) / 2 + fm.getAscent();
 			g.drawString(texto, x, y);
 		}
 	}
