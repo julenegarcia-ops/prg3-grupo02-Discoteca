@@ -245,8 +245,8 @@ public class JFrameInventario extends JFrame{
 
 		// Inicialmente estará desactivado
 		this.btnActualizarStock.setEnabled(false);
-		btnActualizarStock.setBackground(Color.WHITE);
-		btnActualizarStock.setForeground(Color.BLACK);
+		btnActualizarStock.setBackground(MORADO);
+		btnActualizarStock.setForeground(Color.WHITE);
 		
 
 		// Evento al seleccionar una fila de la tabla
@@ -381,11 +381,11 @@ public class JFrameInventario extends JFrame{
 
 		// Botón para iniciar la simulación
 		
-		//Color rojo para el boton de parar y verde para el de la simulacion
+		//Color morado para los botones
 		
 		btnIniciar = new JButton("Iniciar simulación");
 		btnIniciar.setEnabled(true);
-		btnIniciar.setBackground(new Color(4, 120, 87));
+		btnIniciar.setBackground(MORADO);
 		btnIniciar.setForeground(Color.WHITE);
 
 		btnIniciar.addActionListener(e -> {
@@ -402,7 +402,7 @@ public class JFrameInventario extends JFrame{
 		// Botón para detener la simulación
 		btnParar = new JButton("Detener simulación");
 		btnParar.setEnabled(false);
-		btnParar.setBackground(Color.red.darker());
+		btnParar.setBackground(MORADO);
 		btnParar.setForeground(Color.WHITE);
 
 		btnParar.addActionListener(e -> {
@@ -414,11 +414,11 @@ public class JFrameInventario extends JFrame{
 		    btnParar.setEnabled(false);
 		});
 
-		//Creo los botones del historial y del pedido y sus listeners  TODAVIA FALTA DE HACER LOS LISTENERS
+		//Creo los botones del historial y del pedido y sus listeners 
 		
 		btnHistorial = new JButton("Historial");
-		btnHistorial.setBackground(Color.WHITE);
-		btnHistorial.setForeground(Color.BLACK);
+		btnHistorial.setBackground(MORADO);
+		btnHistorial.setForeground(Color.WHITE);
 		
 		btnPedido = new JButton("Hacer pedido");
 		btnPedido.setBackground(MORADO);
@@ -504,6 +504,9 @@ public class JFrameInventario extends JFrame{
 		
 		//crear el boton de packs para el metodo recursivo
 		btnPacks = new JButton("Packs para mesa");
+		
+		btnPacks.setBackground(MORADO);
+		btnPacks.setForeground(Color.WHITE);
 		btnPacks.addActionListener(e -> mostrarPacks());
 		
 		// PONEMOS LOS COMPONENTES DE LA VENTANA 
