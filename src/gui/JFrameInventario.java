@@ -169,6 +169,10 @@ public class JFrameInventario extends JFrame{
 		            result.setText(String.format("%.2f €", (double) value));
 		        }
 		        
+		        if(column == 0 || column == 3 || column == 5) {
+		        	result.setHorizontalAlignment(JLabel.RIGHT);
+		        }
+		        
 		        result.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
 		        result.setOpaque(true);
 		       
