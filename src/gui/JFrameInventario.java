@@ -12,8 +12,10 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Vector;
 
 import javax.swing.BorderFactory;
@@ -101,6 +103,8 @@ public class JFrameInventario extends JFrame{
 	//Para volver a la ventana principal
 	private JButton btnVolver;
 	private JFramePrincipal ventanaAnterior;
+	//cada foto con su nombre
+	private Map<String, ImageIcon> fotosBebidas = new HashMap<>();
 	
 	// Colores tanto para decorar como para el stock. //IA
 	private static final Color MORADO = new Color(124, 58, 237);
@@ -123,6 +127,7 @@ public class JFrameInventario extends JFrame{
 		this.gestorBD = new GestorBD();
 		this.gestorBD.inicializarBD();
 		this.productos = this.gestorBD.cargarproductos();
+		cargarFotos();
 		
 		// Cabecera del modelo de datos
 		Vector<String> cabeceraProductos = new Vector<String>(
@@ -171,6 +176,13 @@ public class JFrameInventario extends JFrame{
 		        
 		        if(column == 0 || column == 3 || column == 5) {
 		        	result.setHorizontalAlignment(JLabel.RIGHT);
+		        }
+		        
+		        if(column == 1 && value != null) {
+		        	ImageIcon foto = fotosBebidas.get(value.toString());
+		        	if(foto != null) {
+		        		result.setIcon(foto);
+		        	}
 		        }
 		        
 		        result.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
@@ -747,6 +759,34 @@ public class JFrameInventario extends JFrame{
 		lblstockbajo.setText(String.valueOf(bajos));
 		lblstockagotado.setText(String.valueOf(agotados));
 		lblprecio.setText(String.format("%.2f €", valor));
+	}
+	
+	
+	// carga la foto de cada bebida
+	private void cargarFotos() {
+		int t = 28;
+		fotosBebidas.put("Coca-Cola", recursosbebidas.obtenerIcono(recursosbebidas.COCA_COLA, t, t));
+		fotosBebidas.put("Coca-Cola Zero", recursosbebidas.obtenerIcono(recursosbebidas.COCA_ZERO, t, t));
+		fotosBebidas.put("Fanta Naranja", recursosbebidas.obtenerIcono(recursosbebidas.FANTA_NARANJA, t, t));
+		fotosBebidas.put("Fanta Limón", recursosbebidas.obtenerIcono(recursosbebidas.FANTA_LIMON, t, t));
+		fotosBebidas.put("Sprite", recursosbebidas.obtenerIcono(recursosbebidas.SPRITE, t, t));
+		fotosBebidas.put("Red Bull", recursosbebidas.obtenerIcono(recursosbebidas.RED_BULL, t, t));
+		fotosBebidas.put("Monster", recursosbebidas.obtenerIcono(recursosbebidas.MONSTER, t, t));
+		fotosBebidas.put("Red Bull Sugarfree", recursosbebidas.obtenerIcono(recursosbebidas.RED_BULL_SF, t, t));
+		fotosBebidas.put("Heineken", recursosbebidas.obtenerIcono(recursosbebidas.HEINEKEN, t, t));
+		fotosBebidas.put("Estrella Galicia", recursosbebidas.obtenerIcono(recursosbebidas.ESTRELLA, t, t));
+		fotosBebidas.put("Mahou", recursosbebidas.obtenerIcono(recursosbebidas.MAHOU, t, t));
+		fotosBebidas.put("Cerveza sin alcohol", recursosbebidas.obtenerIcono(recursosbebidas.CERVEZA_SIN, t, t));
+		fotosBebidas.put("Vodka Absolut", recursosbebidas.obtenerIcono(recursosbebidas.VODKA, t, t));
+		fotosBebidas.put("Ron Barceló", recursosbebidas.obtenerIcono(recursosbebidas.RON, t, t));
+		fotosBebidas.put("Whisky Ballantines", recursosbebidas.obtenerIcono(recursosbebidas.WHISKY, t, t));
+		fotosBebidas.put("Ginebra Beefeater", recursosbebidas.obtenerIcono(recursosbebidas.GINEBRA, t, t));
+		fotosBebidas.put("Tequila José Cuervo", recursosbebidas.obtenerIcono(recursosbebidas.TEQUILA, t, t));
+		fotosBebidas.put("Jägermeister", recursosbebidas.obtenerIcono(recursosbebidas.JAGER, t, t));
+		fotosBebidas.put("Agua mineral", recursosbebidas.obtenerIcono(recursosbebidas.AGUA, t, t));
+		fotosBebidas.put("Zumo de piña", recursosbebidas.obtenerIcono(recursosbebidas.ZUMO_PINA, t, t));
+		fotosBebidas.put("Tónica", recursosbebidas.obtenerIcono(recursosbebidas.TONICA, t, t));
+		fotosBebidas.put("Hielo", recursosbebidas.obtenerIcono(recursosbebidas.HIELO, t, t));
 	}
 	
 	// esta funcion es para crear el formulario con los requisitos para añadir un nuveo producto
