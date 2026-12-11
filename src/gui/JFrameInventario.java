@@ -132,7 +132,7 @@ public class JFrameInventario extends JFrame{
 		// Cabecera del modelo de datos
 		Vector<String> cabeceraProductos = new Vector<String>(
 		        Arrays.asList("ID", "NOMBRE", "CATEGORÍA",
-		                      "PRECIO", "STOCK", "STOCK MÍNIMO", "ESTADO"));
+		                      "PRECIO", "STOCK", "STOCK MÍNIMO"));
 
 		// Creo el  modelo
 
@@ -209,7 +209,6 @@ public class JFrameInventario extends JFrame{
 		tablaProductos.getTableHeader().setReorderingAllowed(false);
 		
 		tablaProductos.getColumnModel().getColumn(4).setCellRenderer(new BarraStockRenderer());
-		tablaProductos.getColumnModel().getColumn(6).setCellRenderer(new EstadoRenderer());
 		
 		
 		tablaProductos.setRowHeight(34);
@@ -221,7 +220,7 @@ public class JFrameInventario extends JFrame{
 		tablaProductos.setSelectionBackground(new Color(240, 236, 252));
 		tablaProductos.setSelectionForeground(Color.BLACK);
 		tablaProductos.setIntercellSpacing(new Dimension(0, 1));
-		int[] anchos = {40, 190, 120, 70, 120, 110, 100};
+		int[] anchos = {40, 190, 120, 70, 120, 110};
 		for (int i = 0; i < anchos.length; i++) {
 		    tablaProductos.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
 		}
@@ -241,7 +240,6 @@ public class JFrameInventario extends JFrame{
 		    fila.add(p.getPrecio());
 		    fila.add(p.getStock());
 		    fila.add(p.getStockmin());
-		    fila.add(null);
 
 		    this.modeloDatosProductos.addRow(fila);
 		}
@@ -878,7 +876,6 @@ public class JFrameInventario extends JFrame{
 			fila.add(p.getPrecio());
 			fila.add(p.getStock());
 			fila.add(p.getStockmin());
-			fila.add(null);
 			this.modeloDatosProductos.addRow(fila);
 		}
 		actualizarResumen();
@@ -939,7 +936,6 @@ public class JFrameInventario extends JFrame{
 				fila.add(p.getPrecio());
 				fila.add(p.getStock());
 				fila.add(p.getStockmin());
-				fila.add(null);
 				modeloDatosProductos.addRow(fila);
 			}
 		}
@@ -1119,57 +1115,8 @@ g.fillRect(x, y, relleno, alto);
 			g.drawString(texto, x, y);
 		}
 	}
-	
-
-		private static class EstadoRenderer extends JComponent implements TableCellRenderer {
-
-			private static final long serialVersionUID = 1L;
-			private String texto;
-			private Color fondo;
-			private Color fondoEtiqueta;
-			private Color colorTexto;
-
-			@Override
-			public Component getTableCellRendererComponent(JTable table, Object value,
-					boolean isSelected, boolean hasFocus, int row, int column) {
-				int stock = (int) table.getValueAt(row, 4);
-				int stockmin = (int) table.getValueAt(row, 5);
-				texto = textoEstado(stock, stockmin);
-				fondo = isSelected ? table.getSelectionBackground() : Color.WHITE; // fondo de la celda
-				fondoEtiqueta = colorFondoEstado(texto);
-				colorTexto = colorTextoEstado(texto);
-				setFont(table.getFont().deriveFont(Font.BOLD, 12f));
-				return this;
-			}
 			
-			//PAINT IA
 
-			@Override
-			protected void paintComponent(Graphics g) {
-				Graphics2D g2 = (Graphics2D) g;
-				g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-						RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-
-				g2.setColor(fondo);
-				g2.fillRect(0, 0, getWidth(), getHeight());
-
-				// Etiqueta rectangular (esquinas cuadradas)
-				int anchoEtiqueta = 76;
-				int altoEtiqueta = 22;
-				int x = 8;
-				int y = (getHeight() - altoEtiqueta) / 2;
-				g2.setColor(fondoEtiqueta);
-				g2.fillRect(x, y, anchoEtiqueta, altoEtiqueta);
-
-				// Texto centrado dentro de la etiqueta
-				g2.setFont(getFont());
-				FontMetrics fm = g2.getFontMetrics();
-				int tx = x + (anchoEtiqueta - fm.stringWidth(texto)) / 2;
-				int ty = y + (altoEtiqueta - fm.getHeight()) / 2 + fm.getAscent();
-				g2.setColor(colorTexto);
-				g2.drawString(texto, tx, ty);
-			}
-		}
 		private static Color colorFondoEstado(String estado) {
 			switch (estado) {
 				case "Agotado": return AGOTADO_FONDO;
