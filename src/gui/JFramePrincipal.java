@@ -30,6 +30,7 @@ public class JFramePrincipal extends JFrame {
         //Colores
         Color azulOscuro = new Color(24, 28, 50);
         Color borde = new Color(215, 215, 222);
+        Color morado = new Color(124, 58, 237);
 
         // Panel principal
         JPanel panelPrincipal = new JPanel(new BorderLayout(15, 15));
@@ -38,6 +39,10 @@ public class JFramePrincipal extends JFrame {
         
         JPanel panelCabecera = new JPanel(new BorderLayout(0, 12));
         panelCabecera.setOpaque(false);
+        //linea generado por IA
+        panelCabecera.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 3, 0, morado),
+                BorderFactory.createEmptyBorder(0, 0, 10, 0)));
         
         ImageIcon fotoDiscoteca = new ImageIcon("Resources/Images/LogoDiscoteca+.jpeg");
         //Para que escalone la imagen esta generado por IA
@@ -60,11 +65,11 @@ public class JFramePrincipal extends JFrame {
         // Panel de botones
         JPanel panelBotones = new JPanel(new GridLayout(3, 1, 10, 10));
 
-        JButton btnEventos = new JButton("Gestión de eventos", new ImageIcon("Resources/Images/eventos.png"));
-        JButton btnEntradas = new JButton("Venta de entradas", new ImageIcon("Resources/Images/entradas.png"));
-        JButton btnInventario = new JButton("Inventario",new ImageIcon("Resources/Images/inventario.png"));
-        JButton btnFacturas = new JButton("Facturas",new ImageIcon("Resources/Images/facturas.png"));
-        JButton btnVIP = new JButton("Clientes VIP y palcos", new ImageIcon("Resources/Images/vip.png"));
+        JButton btnEventos = new JButton("Gestión de eventos", new ImageIcon("Resources/Images/icono_eventos.png"));
+        JButton btnEntradas = new JButton("Venta de entradas", new ImageIcon("Resources/Images/icono_entradas.png"));
+        JButton btnInventario = new JButton("Inventario",new ImageIcon("Resources/Images/icono_inventario.png"));
+        JButton btnFacturas = new JButton("Facturas",new ImageIcon("Resources/Images/icono_facturas.png"));
+        JButton btnVIP = new JButton("Clientes VIP y palcos", new ImageIcon("Resources/Images/icono_vip.png"));
 
         JButton[] botones = { btnEventos, btnEntradas, btnInventario, btnFacturas, btnVIP };
 
@@ -75,6 +80,8 @@ public class JFramePrincipal extends JFrame {
             b.setBorder(BorderFactory.createLineBorder(borde));
             b.setVerticalTextPosition(SwingConstants.BOTTOM);
             b.setHorizontalTextPosition(SwingConstants.CENTER);
+            b.setBackground(Color.WHITE);
+        
  
         }
         
