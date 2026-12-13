@@ -787,6 +787,16 @@ public class JFrameInventario extends JFrame{
 		fotosBebidas.put("Hielo", recursosbebidas.obtenerIcono(recursosbebidas.HIELO, t, t));
 	}
 	
+	private double calcularCostePedido(List<Integer>posiciones, List<JSpinner>spinners) {
+		double total = 0;
+		for (int i = 0; i < posiciones.size(); i++) {
+			int cantidad = (int) spinners.get(i).getValue();
+			Producto p = productos.get(posiciones.get(i));
+			total += cantidad * p.getPrecio();
+		}
+		return total;
+	}
+	
 	// esta funcion es para crear el formulario con los requisitos para añadir un nuveo producto
 	private void crearNuevoProducto() {
 		
