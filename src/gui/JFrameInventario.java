@@ -453,6 +453,8 @@ public class JFrameInventario extends JFrame{
 			
 			List<Integer>posiciones = new ArrayList<>();
 			List<JSpinner> spinners = new ArrayList<>();
+			JLabel lblcoste = new JLabel("Coste del pedido: 0.00€");
+			lblcoste.setFont(lblcoste.getFont().deriveFont(Font.BOLD,14));
 			
 			for (int i = 0; i < productos.size(); i++) {
 				Producto p = productos.get(i);
@@ -463,6 +465,7 @@ public class JFrameInventario extends JFrame{
 					panellista.add(new JLabel(String.valueOf(p.getStock())));
 					panellista.add(new JLabel(String.valueOf(p.getStockmin())));
 					panellista.add(spinner);
+					spinner.addChangeListener(ev -> lblcoste.setText(String.format("Coste del pedido: %.2f €", calcularCostePedido(posiciones, spinners))));
 					
 					posiciones.add(i);
 					spinners.add(spinner);
@@ -481,6 +484,7 @@ public class JFrameInventario extends JFrame{
 			JPanel panelpedido = new JPanel(new BorderLayout(0,8));
 			panelpedido.add(new JLabel("Elige cuántas unidades pedir de cada producto:"), BorderLayout.NORTH);
 			panelpedido.add(scrollpedido, BorderLayout.CENTER);
+			panelpedido.add(lblcoste, BorderLayout.SOUTH);
 			
 			int result = JOptionPane.showConfirmDialog(this, panelpedido,"pedido a proveedor", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
 			
