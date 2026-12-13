@@ -495,6 +495,8 @@ public class JFrameInventario extends JFrame{
 			//reponer los productos
 			int totalunidades = 0;
 			int productospedidos = 0;
+			double coste = calcularCostePedido(posiciones, spinners);
+			
 			
 			for (int j = 0; j < posiciones.size(); j++) {
 				int i = posiciones.get(j);
@@ -516,8 +518,8 @@ public class JFrameInventario extends JFrame{
 				return;
 			}
 			actualizarResumen();
-			
-			JOptionPane.showMessageDialog(this, "Pedido realizado: " + productospedidos + " productos (" + totalunidades + " unidades)");
+			registrar("Coste del pedido: " + String.format("%.2f€", coste));
+			JOptionPane.showMessageDialog(this, "Pedido realizado: " + productospedidos + " productos (" + totalunidades + " unidades) - " + String.format("%.2f€", coste));
 		});
 		
 		//crear el boton de packs para el metodo recursivo
