@@ -3,7 +3,7 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
-
+import java.awt.Color;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -56,6 +56,11 @@ public class JDialogReservaEvento extends JDialog{
         JPanel panelBotones = new JPanel();
         JButton btnReservar = new JButton("Reservar");
         JButton btnCancelar = new JButton("Cancelar");
+        btnReservar.setBackground(new Color(124, 58, 237));
+        btnReservar.setForeground(Color.WHITE);
+        btnReservar.setFocusPainted(false);
+        btnCancelar.setBackground(Color.WHITE);
+        btnCancelar.setForeground(Color.BLACK);
         panelBotones.add(btnReservar);
         panelBotones.add(btnCancelar);
         add(panelBotones, BorderLayout.SOUTH);

@@ -9,6 +9,7 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JProgressBar;
@@ -38,10 +40,10 @@ public class JFrameEventos extends JFrame {
 
         private static final long serialVersionUID = 1L;
 
-        private static final Color COLOR_LIBRE = new Color(76, 175, 80);    // verde (IA)
-        private static final Color COLOR_RESERVADO = new Color(229, 57, 53); // rojo (IA)
-        private static final Color COLOR_AGOTADO = Color.GRAY; // gris: no quedan plazas
-
+        private static final Color MORADO = new Color(124, 58, 237); // el mismo de los demas
+        private static final Color COLOR_LIBRE = new Color(34, 160, 80);    // verde de inventario
+        private static final Color COLOR_RESERVADO = new Color(220, 60, 60); // rojo de inventario
+        private static final Color COLOR_AGOTADO = new Color(110, 110, 110); // gris: no quedan plazas
 
         private static final String[] TIPOS_EVENTO = { "Fiesta ibicenca", "Fiesta tecno", "Fiesta de máscaras",
                         "Fiesta de roles", "Graduación", "Privado" };
@@ -54,8 +56,6 @@ public class JFrameEventos extends JFrame {
 
     private GestorBDEntradas bd; // base de datos compartida
         private String eventoSeleccionado = null;
-
-
         private JLabel lblTitulo;
         private JLabel lblEventoActual;
         private JLabel[] lblFechas = new JLabel[5];
@@ -65,12 +65,12 @@ public class JFrameEventos extends JFrame {
  // para volver a la ventana principal
     private JButton btnVolver;
     private JFramePrincipal ventanaAnterior;
-         private ReservaEvento reservaParaMontar = null;
-     private HiloMontaje hiloMontaje;
-     private JProgressBar barraMontaje;
-     private JLabel lblEstadoMontaje;
-     private JButton btnMontar;
-     private JButton btnParar;
+    private ReservaEvento reservaParaMontar = null;
+    private HiloMontaje hiloMontaje;
+    private JProgressBar barraMontaje;
+    private JLabel lblEstadoMontaje;
+    private JButton btnMontar;
+    private JButton btnParar;
 
 
 
@@ -90,18 +90,29 @@ public class JFrameEventos extends JFrame {
                 JPanel panelPrincipal = new JPanel(new BorderLayout(10, 10));
                 panelPrincipal.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
+                lblTitulo = new JLabel("Eventos");
+                lblTitulo.setFont(new Font("Arial", Font.BOLD, 18));
+                JLabel lblSubtitulo = new JLabel("Elige un evento y haz click en una fecha para reservarla  ");
+                lblSubtitulo.setFont(lblSubtitulo.getFont().deriveFont(Font.ITALIC, 10));
+                lblSubtitulo.setForeground(Color.GRAY);
 
+                JPanel tituloysub = new JPanel();
+                tituloysub.setLayout(new BoxLayout(tituloysub, BoxLayout.Y_AXIS));
+                tituloysub.add(lblTitulo);
+                tituloysub.add(lblSubtitulo);
 
-        lblTitulo = new JLabel("¡Elige el evento!", SwingConstants.CENTER);
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 36));
+                btnVolver = new JButton("Volver");
+                btnVolver.setBackground(Color.WHITE);
+                btnVolver.setForeground(Color.BLACK);
+                btnVolver.addActionListener(e -> volverAPantallaPrincipal());
 
-        btnVolver = new JButton("Volver");
-        btnVolver.addActionListener(e -> volverAPantallaPrincipal());
-
-        JPanel panelSuperior = new JPanel(new BorderLayout());
-        panelSuperior.add(btnVolver, BorderLayout.WEST);
-        panelSuperior.add(lblTitulo, BorderLayout.CENTER);
-        panelPrincipal.add(panelSuperior, BorderLayout.NORTH);
+                JPanel panelSuperior = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                panelSuperior.add(btnVolver);
+                panelSuperior.add(tituloysub);
+                panelSuperior.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 3, 0, MORADO),
+                        BorderFactory.createEmptyBorder(0, 0, 10, 0)));
+                panelPrincipal.add(panelSuperior, BorderLayout.NORTH);
 
                 panelPrincipal.add(crearPanelEventos(), BorderLayout.WEST);
 
@@ -157,6 +168,7 @@ public class JFrameEventos extends JFrame {
 
                 for (String tipo : TIPOS_EVENTO) {
                         JButton btnEvento = new JButton(tipo);
+                        estiloBoton(btnEvento);
                         btnEvento.addActionListener(e -> {
                                 eventoSeleccionado = tipo;
                                 mostrarFechas();
@@ -262,6 +274,9 @@ public class JFrameEventos extends JFrame {
         btnParar = new JButton("Detener montaje");
         btnMontar.setEnabled(false);
         btnParar.setEnabled(false);
+        estiloBoton(btnMontar);
+        estiloBoton(btnParar);
+        barraMontaje.setForeground(MORADO);
 
         btnMontar.addActionListener(e -> {
             barraMontaje.setValue(0);
@@ -429,7 +444,12 @@ public class JFrameEventos extends JFrame {
             ventanaAnterior.toFront();
         }
     }
-
+    private void estiloBoton(JButton boton) {
+        boton.setBackground(MORADO);
+        boton.setForeground(Color.WHITE);
+        boton.setFont(new Font("Arial", Font.BOLD, 12));
+        boton.setFocusPainted(false);
+    }
 
         private class HiloMontaje extends Thread{
         //IA pasos del monjaje, productos de la clase de JFrameInventario asi cuadra con julene
