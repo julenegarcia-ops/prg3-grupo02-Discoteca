@@ -10,6 +10,7 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
 
 import domain.Evento;
 import domain.GestorEntradas;
@@ -21,7 +22,7 @@ public class JDialogAforo extends JDialog {
 	public JDialogAforo(JFrame padre, GestorEntradas gestor) {
 		super(padre, "Aforo", true);
 
-		setSize(450, 250);
+		setSize(600, 500);
 		setLocationRelativeTo(padre);
 		setLayout(new BorderLayout(10, 10));
 
@@ -52,7 +53,7 @@ public class JDialogAforo extends JDialog {
 			panelBarras.add(new JLabel(ev.toString()));
 			panelBarras.add(barra);
 		}
-		add(panelBarras, BorderLayout.CENTER);
+		add(new JScrollPane(panelBarras), BorderLayout.CENTER);
 
 		JPanel panelBotones = new JPanel();
 		JButton btnCerrar = new JButton("Cerrar");
