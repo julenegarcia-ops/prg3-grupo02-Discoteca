@@ -132,12 +132,13 @@ public class JFrameEntradas extends JFrame {
 		JButton btnAbrirWeb = new JButton("Abrir web");
 		JButton btnCerrarWeb = new JButton("Cerrar web");
 		JButton btnVolver = new JButton("Volver");
-		estiloBoton(btnVender, VERDE);
-		estiloBoton(btnDevolver, ROJO);
+		estiloBoton(btnVender, MORADO);
+		estiloBoton(btnDevolver, MORADO);
 		estiloBoton(btnAforo, MORADO);
-		estiloBoton(btnAbrirWeb, AZUL);
-		estiloBoton(btnCerrarWeb, AZUL);
-		estiloBoton(btnVolver, GRIS);
+		estiloBoton(btnAbrirWeb, MORADO);
+		estiloBoton(btnCerrarWeb, MORADO);
+		estiloBoton(btnVolver, Color.WHITE);
+		btnVolver.setForeground(Color.black);
 		lblWeb = new JLabel("Web: cerrada");
 		lblWeb.setFont(new Font("Arial", Font.BOLD, 13));
 		lblWeb.setForeground(ROJO);
