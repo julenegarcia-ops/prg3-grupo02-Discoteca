@@ -19,7 +19,7 @@ import domain.TipoEntrada;
 
 public class GestorBDEntradas {
 
-	private static final String SQLITE_FILE = "resources/db/discoteca.db";
+	private static final String SQLITE_FILE = "Resources/db/discoteca.db";
 	private static final String CONNECTION_STRING = "jdbc:sqlite:" + SQLITE_FILE;
 
 	public GestorBDEntradas() {
