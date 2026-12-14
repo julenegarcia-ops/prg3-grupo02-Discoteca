@@ -1210,7 +1210,7 @@ g.fillRect(x, y, relleno, alto);
 				case 17: archivoFoto = "tekila.jpg"; break;
 				case 18: archivoFoto = "jager.jpg"; break;
 				case 19: archivoFoto = "agua.jpeg"; break;
-				case 20: archivoFoto = "zumo.png"; break;      
+				case 20: archivoFoto = "zumo.jpg"; break;      
 				case 21: archivoFoto = "tonica.png"; break;
 				case 22: archivoFoto = "hielo.jpg"; break;
 			}

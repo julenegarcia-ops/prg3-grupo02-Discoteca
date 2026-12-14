@@ -178,7 +178,7 @@ public class Jframereservados extends JFrame {
 		camarero = new JLabel("", JLabel.CENTER);
 		camarero.setFont(new Font("Arial", Font.BOLD, 12));
 		camarero.setBounds(265, 10, 70, 90);
-		ImageIcon iconoOriginal = new ImageIcon("./Resources/images/joritzcamarero.jpeg");
+		ImageIcon iconoOriginal = new ImageIcon("./Resources/Images/joritzcamarero.jpeg");
 		Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(70, 90, Image.SCALE_SMOOTH);
 		camarero.setIcon(new ImageIcon(imagenEscalada));
 
